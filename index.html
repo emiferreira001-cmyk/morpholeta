@@ -1,17 +1,904 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Comunidade Morphóleta</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidade Morphóleta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        },
+                        colors: {
+                            skysoft: { 50: '#f4f9ff', 100: '#e4f1ff', 200: '#d4e7f8' },
+                            morpho: { 300: '#93c5fd', 400: '#60a5fa', 500: '#438dcc', 600: '#2869a8', 700: '#174e87', 800: '#143f6d', 900: '#0f2f52' }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* Base fallbacks keep navigation and dialogs usable if the CDN is unavailable. */
+        * { box-sizing: border-box; }
+        .hidden { display: none !important; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+        button, input, textarea, select { font: inherit; }
+        button { cursor: pointer; }
+        header { position: sticky; top: 0; z-index: 40; }
+        main { width: min(1152px, calc(100% - 32px)); margin: 0 auto; }
+        .main-tab-btn { border: 0; cursor: pointer; }
+        .main-section { min-height: 60vh; }
+        .bg-white { background-color: #fff; }
+        .border { border: 1px solid #d4e7f8; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-xl { border-radius: .75rem; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .flex-1 { flex: 1 1 0%; }
+        .w-full { width: 100%; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .gap-2 { gap: .5rem; }
+        .gap-3 { gap: .75rem; }
+        .gap-4 { gap: 1rem; }
+        .overflow-x-auto { overflow-x: auto; }
+        .overflow-hidden { overflow: hidden; }
+        .fixed.inset-0 { position: fixed; inset: 0; }
+        .z-50 { z-index: 50; }
+        .cursor-pointer { cursor: pointer; }
+        .cursor-zoom-in { cursor: zoom-in; }
+        input, textarea, select { max-width: 100%; }
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+            .lg\:col-span-8 { grid-column: span 8 / span 8; }
+            .lg\:col-span-4 { grid-column: span 4 / span 4; }
+            .lg\:col-span-6 { grid-column: span 6 / span 6; }
+            .lg\:sticky { position: sticky; }
+        }
+        @media (max-width: 767px) {
+            main { width: calc(100% - 22px); }
+            .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        body {
+            background-color: #f4f9ff;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(228, 241, 255, 0.85) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(212, 231, 248, 0.6) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #1e3a5f;
+        }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+        @keyframes floatAlt { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-4deg); } }
+        .animate-float-slow { animation: floatSlow 6.5s ease-in-out infinite; }
+        .animate-float-alt { animation: floatAlt 8s ease-in-out infinite; }
+        .glass-header { background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        #breath-circle { transition-property: transform, opacity, box-shadow; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        .fast-ring {
+            width: 210px; height: 210px; border-radius: 9999px;
+            background: conic-gradient(#438dcc, #e4f1ff, #2869a8, #e4f1ff, #438dcc);
+            display: grid; place-items: center; box-shadow: 0 0 28px rgba(67, 141, 204, 0.28);
+        }
+        .fast-ring-inner {
+            width: 182px; height: 182px; background: #ffffff; border-radius: 9999px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: inset 0 2px 10px rgba(23, 78, 135, 0.06);
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e4f1ff; }
+        ::-webkit-scrollbar-thumb { background: #a9cdeb; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #438dcc; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-6">
-  <main class="max-w-xl w-full rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center space-y-4">
-    <h1 class="text-3xl font-bold tracking-tight">Comunidade Morphóleta</h1>
-    <p class="text-slate-300">
-      Página inicial publicada via GitHub Pages. Substitua este ficheiro pelo código definitivo quando o tiver à mão.
-    </p>
-  </main>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-40 glass-header border-b border-skysoft-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="#" onclick="switchMainTab('feed'); return false;" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-skysoft-100 via-white to-skysoft-200 border border-skysoft-200 flex items-center justify-center shadow-sm">
+                    <svg class="w-6 h-6" viewBox="0 0 100 100" fill="none">
+                        <defs><linearGradient id="morphoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#438dcc"/><stop offset="55%" stop-color="#2869a8"/><stop offset="100%" stop-color="#174e87"/></linearGradient></defs>
+                        <path d="M50 47 C32 16, 4 14, 10 46 C14 66, 39 62, 48 51 C39 63, 21 86, 39 91 C47 93, 49 71, 50 56 C51 71, 53 93, 61 91 C79 86, 61 63, 52 51 C61 62, 86 66, 90 46 C96 14, 68 16, 50 47 Z" fill="url(#morphoGrad)"/>
+                        <ellipse cx="50" cy="52" rx="2.6" ry="13.5" fill="#174e87"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <span class="block text-[10px] uppercase tracking-[0.22em] text-morpho-500 font-semibold">Comunidade</span>
+                    <span class="font-serif text-xl sm:text-2xl font-bold text-morpho-700 tracking-tight">Morphóleta</span>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-4 bg-skysoft-100 border border-skysoft-200 rounded-full px-4 py-1.5 text-xs text-morpho-700">
+                <div class="flex items-center gap-1.5"><i data-lucide="eye" class="w-3.5 h-3.5 text-morpho-600"></i><span id="nav-views-count" class="font-bold">0</span><span>acessos</span></div>
+                <span class="text-blue-300">|</span>
+                <div class="flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-morpho-600"></i><span id="nav-members-count" class="font-bold">1</span><span>membros</span></div>
+                <span class="text-blue-300">|</span>
+                <div class="flex items-center gap-1.5"><i data-lucide="feather" class="w-3.5 h-3.5 text-morpho-600"></i><span id="nav-posts-count" class="font-bold">0</span><span>posts</span></div>
+            </div>
+
+            <button id="profile-btn" type="button" onclick="openProfileModal()" class="flex items-center gap-2 bg-white hover:bg-skysoft-100 border border-skysoft-200 rounded-full pl-1.5 pr-3.5 py-1.5 text-sm font-medium text-morpho-700 transition-all shadow-sm">
+                <div id="header-avatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 text-white text-xs font-bold flex items-center justify-center overflow-hidden">M</div>
+                <span id="header-username" class="max-w-[115px] truncate">Entrar / Perfil</span>
+            </button>
+        </div>
+
+        <div class="border-t border-skysoft-200/80 bg-white/95">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button id="tab-btn-feed" type="button" onclick="switchMainTab('feed')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-morpho-600 text-white shadow-sm"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Feed</span></button>
+                <button id="tab-btn-refeicoes" type="button" onclick="switchMainTab('refeicoes')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="utensils" class="w-4 h-4"></i><span>Opção de refeição</span></button>
+                <button id="tab-btn-anticompulcao" type="button" onclick="switchMainTab('anticompulcao')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="heart-handshake" class="w-4 h-4"></i><span>Anticompulção</span></button>
+                <button id="tab-btn-jejum" type="button" onclick="switchMainTab('jejum')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="timer" class="w-4 h-4"></i><span>Jejum em Cia</span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- FEED -->
+        <div id="section-feed" class="main-section">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-skysoft-100 via-white to-skysoft-200/75 border border-skysoft-200 p-5 sm:p-8 mb-6 sm:mb-8 shadow-sm">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-morpho-600 bg-white/90 border border-skysoft-200 px-3 py-1 rounded-full mb-3"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Nosso cantinho especial</span>
+                    <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-morpho-700 mb-2.5 leading-tight">Bem-vinda à Comunidade <span class="text-morpho-500">Morphóleta</span></h1>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Compartilhe fotos, vídeos, momentos de seus Desafios, NFs e Pratos. Sem login de conta — só nome e foto opcional.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mb-6 md:hidden text-center">
+                <div class="bg-white border border-skysoft-200 rounded-2xl p-2.5 shadow-sm"><div id="mob-stat-views" class="text-base font-bold text-morpho-700">0</div><div class="text-[11px] text-slate-500">Acessos</div></div>
+                <div class="bg-white border border-skysoft-200 rounded-2xl p-2.5 shadow-sm"><div id="mob-stat-members" class="text-base font-bold text-morpho-700">1</div><div class="text-[11px] text-slate-500">Membros</div></div>
+                <div class="bg-white border border-skysoft-200 rounded-2xl p-2.5 shadow-sm"><div id="mob-stat-posts" class="text-base font-bold text-morpho-700">0</div><div class="text-[11px] text-slate-500">Posts</div></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+                <div class="lg:col-span-8 space-y-6">
+                    <section class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-4 sm:p-6">
+                        <div class="flex items-start gap-3">
+                            <div id="composer-avatar" class="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 text-white font-semibold flex items-center justify-center shadow-sm overflow-hidden">M</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                                    <span class="text-xs font-medium text-slate-400 mr-1">Categoria:</span>
+                                    <button type="button" onclick="selectPostCategory('Desafios')" data-post-cat="Desafios" class="post-cat-btn text-xs font-semibold px-3 py-1 rounded-full bg-morpho-600 text-white transition">Desafios</button>
+                                    <button type="button" onclick="selectPostCategory('NFs')" data-post-cat="NFs" class="post-cat-btn text-xs font-semibold px-3 py-1 rounded-full bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200 transition">NFs</button>
+                                    <button type="button" onclick="selectPostCategory('Pratos')" data-post-cat="Pratos" class="post-cat-btn text-xs font-semibold px-3 py-1 rounded-full bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200 transition">Pratos</button>
+                                </div>
+                                <textarea id="post-text" rows="3" placeholder="Compartilhe seu desafio de hoje, uma nota fiscal ou um prato..." class="w-full resize-none border border-skysoft-200 bg-skysoft-50 focus:bg-white rounded-2xl p-3.5 text-sm sm:text-base text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-morpho-300 transition-all"></textarea>
+                                <div id="media-url-box" class="hidden mt-3">
+                                    <div class="flex items-center gap-2 bg-skysoft-50 border border-skysoft-200 rounded-xl px-3 py-2">
+                                        <i data-lucide="link" class="w-4 h-4 text-morpho-600 shrink-0"></i>
+                                        <input type="url" id="media-url-input" placeholder="Cole o link de uma foto ou vídeo..." class="w-full bg-transparent text-sm text-slate-700 focus:outline-none">
+                                        <button type="button" onclick="applyMediaUrl()" class="text-xs font-semibold bg-morpho-600 text-white px-3 py-1 rounded-lg hover:bg-morpho-700 transition">Adicionar</button>
+                                    </div>
+                                </div>
+                                <div id="media-preview-container" class="hidden relative mt-3 rounded-2xl overflow-hidden border border-skysoft-200 bg-slate-100">
+                                    <button type="button" onclick="clearMediaPreview()" class="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-slate-900/60 text-white flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+                                    <img id="media-preview-img" class="hidden w-full max-h-80 object-cover" alt="Preview">
+                                    <video id="media-preview-video" class="hidden w-full max-h-80 bg-black" controls></video>
+                                </div>
+                                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-1.5 sm:gap-2">
+                                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-skysoft-100 transition">
+                                            <i data-lucide="image" class="w-4 h-4 text-morpho-600"></i><span>Foto</span>
+                                            <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                        </label>
+                                        <button type="button" onclick="toggleMediaUrlBox()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-skysoft-100 transition">
+                                            <i data-lucide="video" class="w-4 h-4 text-morpho-600"></i><span>Link / Vídeo</span>
+                                        </button>
+                                    </div>
+                                    <button type="button" onclick="publishPost()" class="inline-flex items-center gap-2 bg-gradient-to-r from-morpho-500 to-morpho-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm transition">
+                                        <i data-lucide="send" class="w-4 h-4"></i><span>Publicar</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" onclick="setFeedFilter('Tudo')" data-filter="Tudo" class="feed-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-morpho-600 text-white shadow-sm transition">Tudo</button>
+                        <button type="button" onclick="setFeedFilter('Desafios')" data-filter="Desafios" class="feed-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600 hover:bg-skysoft-100 transition">Desafios</button>
+                        <button type="button" onclick="setFeedFilter('NFs')" data-filter="NFs" class="feed-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600 hover:bg-skysoft-100 transition">NFs</button>
+                        <button type="button" onclick="setFeedFilter('Pratos')" data-filter="Pratos" class="feed-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600 hover:bg-skysoft-100 transition">Pratos</button>
+                    </div>
+                    <div id="posts-feed" class="space-y-6"></div>
+                </div>
+
+                <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-36">
+                    <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
+                        <h2 class="font-serif text-lg font-bold text-morpho-700 mb-4">Nossa Comunidade</h2>
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="bg-skysoft-100 border border-skysoft-200 rounded-2xl p-3"><div id="stat-views" class="text-lg font-bold text-morpho-700">0</div><div class="text-[11px] text-slate-500">Acessos</div></div>
+                            <div class="bg-skysoft-50 border border-skysoft-200 rounded-2xl p-3"><div id="stat-posts" class="text-lg font-bold text-morpho-700">0</div><div class="text-[11px] text-slate-500">Posts</div></div>
+                            <div class="bg-skysoft-50 border border-skysoft-200 rounded-2xl p-3"><div id="stat-members" class="text-lg font-bold text-morpho-700">1</div><div class="text-[11px] text-slate-500">Membros</div></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <!-- REFEIÇÕES -->
+        <div id="section-refeicoes" class="main-section hidden space-y-6">
+            <div class="bg-white rounded-3xl border border-skysoft-200 p-5 sm:p-6 shadow-sm">
+                <h2 class="font-serif text-2xl font-bold text-morpho-700 mb-4">Cardápio & Opção de refeição</h2>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
+                        <select id="quick-meal-category" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-3.5 py-2.5 text-sm">
+                            <option value="Café da Manhã">Café da Manhã</option>
+                            <option value="Almoço">Almoço</option>
+                            <option value="Lanche">Lanche</option>
+                            <option value="Jantar">Jantar</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Título *</label>
+                        <input type="text" id="quick-meal-title" placeholder="Ex: Tapioca com queijo branco" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Foto (link opcional)</label>
+                        <input type="url" id="quick-meal-image-url" placeholder="https://..." class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div class="md:col-span-9">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição</label>
+                        <input type="text" id="quick-meal-desc" placeholder="Ingredientes ou preparo..." class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div class="md:col-span-3 flex items-end gap-2">
+                        <label class="cursor-pointer inline-flex items-center justify-center p-2.5 rounded-2xl border border-skysoft-200 bg-skysoft-50 text-morpho-700">
+                            <i data-lucide="image-plus" class="w-5 h-5"></i>
+                            <input type="file" id="quick-meal-file" accept="image/*" class="hidden" onchange="handleQuickMealImage(event)">
+                        </label>
+                        <button type="button" onclick="addQuickMeal()" class="flex-1 inline-flex items-center justify-center gap-2 bg-morpho-600 hover:bg-morpho-700 text-white text-sm font-semibold px-4 py-2.5 rounded-2xl transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i><span>Adicionar</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="quick-meal-preview-wrap" class="hidden mt-3 relative inline-block rounded-2xl overflow-hidden border border-skysoft-200">
+                    <img id="quick-meal-preview-img" class="h-24 w-36 object-cover" alt="Preview">
+                    <button type="button" onclick="clearQuickMealImage()" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/70 text-white flex items-center justify-center"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" onclick="setMealFilter('Todas')" data-meal-filter="Todas" class="meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-morpho-600 text-white">Todas</button>
+                <button type="button" onclick="setMealFilter('Café da Manhã')" data-meal-filter="Café da Manhã" class="meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600">Café da Manhã</button>
+                <button type="button" onclick="setMealFilter('Almoço')" data-meal-filter="Almoço" class="meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600">Almoço</button>
+                <button type="button" onclick="setMealFilter('Lanche')" data-meal-filter="Lanche" class="meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600">Lanche</button>
+                <button type="button" onclick="setMealFilter('Jantar')" data-meal-filter="Jantar" class="meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600">Jantar</button>
+            </div>
+            <div id="meals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- ANTICOMPULÇÃO -->
+        <div id="section-anticompulcao" class="main-section hidden space-y-6">
+            <div class="bg-gradient-to-br from-morpho-600 to-morpho-700 text-white rounded-3xl p-6 sm:p-8 shadow-md">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="max-w-xl">
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold mb-2">Você não está sozinha</h2>
+                        <p class="text-sm sm:text-base text-blue-100">Respire fundo por um minuto — a onda passa.</p>
+                    </div>
+                    <button type="button" onclick="showCravingTip()" class="shrink-0 bg-white text-morpho-700 font-bold text-sm px-6 py-3.5 rounded-2xl shadow-lg">Estou sentindo vontade agora</button>
+                </div>
+                <div id="craving-tip-box" class="hidden mt-5 bg-white/15 border border-white/25 rounded-2xl p-4 text-sm sm:text-base text-white"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-6 flex flex-col items-center text-center">
+                <h3 class="font-serif text-xl font-bold text-morpho-700 mb-4">Respiração Guiada 4-7-8</h3>
+                <div class="relative w-48 h-48 flex items-center justify-center mb-5">
+                    <div id="breath-circle" class="w-28 h-28 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 shadow-lg flex flex-col items-center justify-center text-white">
+                        <span id="breath-label" class="text-sm font-semibold">Pronta</span>
+                        <span id="breath-count" class="text-2xl font-bold mt-0.5">—</span>
+                    </div>
+                </div>
+                <button id="breath-toggle-btn" type="button" onclick="toggleBreathing()" class="inline-flex items-center gap-2 bg-morpho-600 text-white font-semibold text-sm px-6 py-2.5 rounded-2xl"><i data-lucide="play" class="w-4 h-4"></i><span>Iniciar respiração</span></button>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-6">
+                <h3 class="font-serif text-xl font-bold text-morpho-700 mb-3">Meu Diário de Sentimentos</h3>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-4">
+                    <select id="journal-feeling" class="md:col-span-3 bg-skysoft-50 border border-skysoft-200 rounded-2xl px-3.5 py-2.5 text-sm">
+                        <option value="Ansiedade">Ansiedade</option>
+                        <option value="Cansaço">Cansaço</option>
+                        <option value="Tédio">Tédio</option>
+                        <option value="Fome real">Fome real</option>
+                    </select>
+                    <input type="text" id="journal-note" placeholder="O que você está sentindo agora?" class="md:col-span-7 bg-skysoft-50 border border-skysoft-200 rounded-2xl px-4 py-2.5 text-sm">
+                    <button type="button" onclick="saveJournalEntry()" class="md:col-span-2 bg-morpho-600 text-white font-semibold text-sm py-2.5 rounded-2xl">Salvar</button>
+                </div>
+                <div id="journal-list" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- JEJUM EM CIA -->
+        <div id="section-jejum" class="main-section hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
+                <h2 class="font-serif text-2xl font-bold text-morpho-700 mb-3">Jejum em Cia</h2>
+                <p class="text-sm text-slate-600 bg-skysoft-50 border border-skysoft-200 rounded-xl p-3 mb-4">O cronômetro é apenas um registro, não uma recomendação. Jejum não é adequado para todas as pessoas; não use o ranking para prolongar um jejum e procure orientação de um profissional de saúde.</p>
+                <label for="fast-member-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Seu nome ou apelido</label>
+                <input id="fast-member-name" type="text" maxlength="30" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-4 py-2.5 text-sm mb-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="fast-mode-together" type="button" onclick="chooseFastMode('together')" class="p-4 rounded-2xl border-2 border-morpho-500 bg-skysoft-100 text-morpho-700 font-bold">Juntas</button>
+                    <button id="fast-mode-solo" type="button" onclick="chooseFastMode('solo')" class="p-4 rounded-2xl border border-skysoft-200 bg-white text-morpho-700 font-bold">Sozinha</button>
+                </div>
+                <div id="fast-privacy-wrap" class="hidden mt-3">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                        <input id="fast-share-toggle" type="checkbox" checked class="accent-morpho-600">
+                        <span>Contabilizar este jejum pessoal no meu total</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-6 sm:p-8 text-center">
+                <h3 id="fast-timer-title" class="font-serif text-xl font-bold text-morpho-700 mb-5">Cronômetro coletivo</h3>
+                <div class="fast-ring mx-auto mb-5">
+                    <div class="fast-ring-inner">
+                        <div id="fast-timer-display" class="text-3xl font-bold text-morpho-700 tabular-nums">00:00:00</div>
+                        <span class="text-[10px] tracking-[0.14em] text-slate-400 font-semibold mt-1">HORAS · MIN · SEG</span>
+                    </div>
+                </div>
+                <p id="fast-status" class="text-sm text-slate-500 mb-3">Nenhum registro iniciado.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md mx-auto mb-5 text-left text-xs">
+                    <div class="bg-skysoft-50 border border-skysoft-200 rounded-xl px-3 py-2">
+                        <span class="text-slate-400 block">Início</span>
+                        <input id="fast-start-time" type="text" readonly class="w-full bg-transparent font-semibold text-morpho-700 focus:outline-none">
+                    </div>
+                    <div class="bg-skysoft-50 border border-skysoft-200 rounded-xl px-3 py-2">
+                        <span class="text-slate-400 block">Fim</span>
+                        <input id="fast-end-time" type="text" readonly class="w-full bg-transparent font-semibold text-morpho-700 focus:outline-none">
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <button id="fast-btn-start" type="button" onclick="startFastTimer()" class="bg-morpho-600 hover:bg-morpho-700 text-white font-semibold text-sm px-5 py-2.5 rounded-2xl">Iniciar</button>
+                    <button id="fast-btn-finish" type="button" onclick="finishFastTimer()" disabled class="bg-skysoft-100 border border-skysoft-200 text-morpho-700 font-semibold text-sm px-5 py-2.5 rounded-2xl disabled:opacity-45">Finalizar</button>
+                    <button id="fast-btn-reset" type="button" onclick="resetFastTimer()" class="bg-white border border-skysoft-200 text-slate-600 font-semibold text-sm px-5 py-2.5 rounded-2xl">Limpar</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
+                <h3 class="font-serif text-lg font-bold text-morpho-700 mb-3">Ranking — Jejuns "Juntas" (Top 3)</h3>
+                <ol id="fast-ranking-list" class="divide-y divide-skysoft-100 text-sm"></ol>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
+                <h3 class="font-serif text-lg font-bold text-morpho-700 mb-3">Total em jejuns</h3>
+                <div id="fast-totals-list" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL PERFIL -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-skysoft-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-xl font-bold text-morpho-700">Seu Perfil</h3>
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Sem conta Google, e-mail ou senha. Apenas nome e foto opcional.</p>
+            <div class="space-y-4">
+                <div class="flex flex-col items-center gap-2">
+                    <div id="profile-modal-preview" class="w-20 h-20 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 text-white text-2xl font-bold flex items-center justify-center overflow-hidden border-2 border-skysoft-200">M</div>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-skysoft-100 text-morpho-700 px-3 py-1.5 rounded-full">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Enviar foto</span>
+                            <input type="file" id="profile-photo-file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
+                        </label>
+                        <button type="button" onclick="clearProfilePhoto()" class="text-xs text-slate-500 hover:text-rose-500 px-2 py-1">Remover</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nome ou apelido *</label>
+                    <input type="text" id="profile-name-input" maxlength="30" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Link da foto (opcional)</label>
+                    <input type="url" id="profile-photo-url" placeholder="https://..." oninput="handleProfilePhotoUrl(this.value)" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2 text-xs">
+                </div>
+                <div class="flex items-center gap-2.5" id="avatar-color-picker">
+                    <button type="button" onclick="selectAvatarColor(this, 'from-morpho-500 to-morpho-700')" class="w-8 h-8 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 ring-2 ring-offset-2 ring-morpho-600"></button>
+                    <button type="button" onclick="selectAvatarColor(this, 'from-sky-400 to-indigo-500')" class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500"></button>
+                    <button type="button" onclick="selectAvatarColor(this, 'from-teal-400 to-cyan-600')" class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-cyan-600"></button>
+                    <button type="button" onclick="selectAvatarColor(this, 'from-rose-400 to-pink-500')" class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-pink-500"></button>
+                </div>
+                <button type="button" onclick="saveProfile()" class="w-full bg-morpho-600 hover:bg-morpho-700 text-white font-semibold py-2.5 rounded-xl text-sm">Salvar Perfil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="image-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4" onclick="closeLightbox()">
+        <img id="lightbox-img" class="max-w-full max-h-[90vh] rounded-2xl object-contain" alt="Imagem ampliada" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-morpho-700 text-white text-sm px-5 py-2.5 rounded-full shadow-lg">
+        <span id="toast-message">Mensagem</span>
+    </div>
+
+    <script>
+        const LS_KEYS = {
+            uid: 'morpholeta_uid_v3',
+            profile: 'morpholeta_profile_v3',
+            views: 'morpholeta_views_v3',
+            posts: 'morpholeta_posts_v3',
+            comments: 'morpholeta_comments_v3',
+            meals: 'morpholeta_meals_v3',
+            journal: 'morpholeta_journal_v3',
+            fastState: 'morpholeta_fast_state_v3',
+            fastRank: 'morpholeta_fast_rank_v3'
+        };
+
+        function loadLS(key, fallback) {
+            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+            catch (e) { return fallback; }
+        }
+        function saveLS(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); }
+            catch (e) {
+                console.warn('Não foi possível salvar em localStorage:', e);
+                showToast('Não foi possível salvar. Remova uma imagem ou libere espaço no navegador.', true);
+            }
+        }
+        function genId(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; }
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+        function safeMediaUrl(value, allowDataImage = false) {
+            const input = String(value || '').trim();
+            if (allowDataImage && /^data:image\/(jpeg|png|gif|webp);base64,/i.test(input)) return input;
+            try {
+                const url = new URL(input, window.location.href);
+                return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+            } catch (e) {
+                return '';
+            }
+        }
+        function compressImage(file, maxDimension, callback) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Escolha um arquivo de imagem válido.', true);
+                return;
+            }
+            if (file.size > 12 * 1024 * 1024) {
+                showToast('A imagem deve ter no máximo 12 MB.', true);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onerror = () => showToast('Não foi possível ler a imagem.', true);
+            reader.onload = event => {
+                const image = new Image();
+                image.onerror = () => showToast('Não foi possível abrir esta imagem.', true);
+                image.onload = () => {
+                    const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(image.width * scale));
+                    canvas.height = Math.max(1, Math.round(image.height * scale));
+                    const context = canvas.getContext('2d');
+                    if (!context) {
+                        showToast('Não foi possível processar a imagem.', true);
+                        return;
+                    }
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                image.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('toast');
+            const text = document.getElementById('toast-message');
+            el.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 ${isError ? 'bg-rose-600' : 'bg-morpho-700'} text-white text-sm px-5 py-2.5 rounded-full shadow-lg`;
+            text.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        const DEFAULT_POSTS = [
+            { id: 'welcome-1', authorId: 'system-morpho', authorName: 'Equipe Morphóleta', authorColor: 'from-morpho-500 to-morpho-700', category: 'Desafios', text: 'Sejam muito bem-vindas à Comunidade Morphóleta!', mediaType: null, mediaUrl: null, likes: [], createdAt: Date.now() - 3600000 }
+        ];
+        const DEFAULT_MEALS = [
+            { id: 'meal-1', category: 'Café da Manhã', title: 'Tapioca com ovos mexidos', description: '2 colheres de goma + 2 ovos + café sem açúcar.', imageUrl: '', authorId: 'system-morpho', authorName: 'Equipe Morphóleta', createdAt: Date.now() - 3000000 }
+        ];
+        const DEFAULT_FAST_RANK = [
+            { name: 'Clara Mendes', togetherCount: 6, togetherMinutes: 5780, soloCount: 3, soloMinutes: 2535 },
+            { name: 'Bia Oliveira', togetherCount: 5, togetherMinutes: 4725, soloCount: 2, soloMinutes: 1710 }
+        ];
+
+        let localUserId = loadLS(LS_KEYS.uid, null) || ('user-' + Math.random().toString(36).slice(2, 10));
+        saveLS(LS_KEYS.uid, localUserId);
+
+        let viewCount = Number(loadLS(LS_KEYS.views, 0)) + 1;
+        saveLS(LS_KEYS.views, viewCount);
+
+        let userProfile = loadLS(LS_KEYS.profile, { name: `Morphóleta ${Math.floor(10 + Math.random() * 89)}`, color: 'from-morpho-500 to-morpho-700', photo: '' });
+        let tempAvatarColor = userProfile.color || 'from-morpho-500 to-morpho-700';
+        let tempAvatarPhoto = userProfile.photo || '';
+
+        let allPosts = loadLS(LS_KEYS.posts, null);
+        if (!Array.isArray(allPosts)) { allPosts = [...DEFAULT_POSTS]; saveLS(LS_KEYS.posts, allPosts); }
+
+        let allComments = loadLS(LS_KEYS.comments, []);
+        if (!Array.isArray(allComments)) allComments = [];
+
+        let allMeals = loadLS(LS_KEYS.meals, null);
+        if (!Array.isArray(allMeals)) { allMeals = [...DEFAULT_MEALS]; saveLS(LS_KEYS.meals, allMeals); }
+
+        let allJournal = loadLS(LS_KEYS.journal, []);
+        if (!Array.isArray(allJournal)) allJournal = [];
+
+        let fastState = loadLS(LS_KEYS.fastState, { mode: 'together', startMs: null, endMs: null, share: true });
+        let fastRank = loadLS(LS_KEYS.fastRank, null);
+        if (!Array.isArray(fastRank)) { fastRank = [...DEFAULT_FAST_RANK]; saveLS(LS_KEYS.fastRank, fastRank); }
+
+        let selectedPostCategory = 'Desafios';
+        let currentFeedFilter = 'Tudo';
+        let currentMealFilter = 'Todas';
+        let selectedMedia = null;
+        let quickMealUploadedImage = '';
+        let fastInterval = null;
+
+        function getInitials(name) {
+            return (name || 'M').trim().split(/\s+/).map(p => p[0]).join('').substring(0, 2).toUpperCase();
+        }
+        function formatTime(ts) {
+            const diff = Math.floor((Date.now() - (ts || Date.now())) / 1000);
+            if (diff < 60) return 'Agora mesmo';
+            if (diff < 3600) return `há ${Math.floor(diff / 60)} min`;
+            if (diff < 86400) return `há ${Math.floor(diff / 3600)} h`;
+            return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+        }
+        function formatFullDateTime(ms) { return new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+        function formatDuration(mins) {
+            const m = Math.max(0, Math.round(mins || 0));
+            const h = Math.floor(m / 60);
+            const r = m % 60;
+            return h === 0 ? `${r}min` : r === 0 ? `${h}h` : `${h}h ${String(r).padStart(2, '0')}min`;
+        }
+        function renderAvatarContent(el, name, photo) {
+            if (!el) return;
+            if (photo) el.innerHTML = `<img src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='${getInitials(name)}'">`;
+            else el.textContent = getInitials(name);
+        }
+        function renderUserUI() {
+            const ha = document.getElementById('header-avatar');
+            const ca = document.getElementById('composer-avatar');
+            ha.className = `w-7 h-7 rounded-full bg-gradient-to-br ${userProfile.color} text-white text-xs font-bold flex items-center justify-center overflow-hidden`;
+            ca.className = `w-10 h-10 shrink-0 rounded-full bg-gradient-to-br ${userProfile.color} text-white font-semibold flex items-center justify-center overflow-hidden`;
+            renderAvatarContent(ha, userProfile.name, userProfile.photo);
+            renderAvatarContent(ca, userProfile.name, userProfile.photo);
+            document.getElementById('header-username').textContent = userProfile.name;
+            const fi = document.getElementById('fast-member-name');
+            if (fi && document.activeElement !== fi) fi.value = userProfile.name;
+        }
+        function syncNameFromFastInput() {
+            const fi = document.getElementById('fast-member-name');
+            const val = (fi?.value || '').trim();
+            if (val && val !== userProfile.name) {
+                userProfile.name = val;
+                saveLS(LS_KEYS.profile, userProfile);
+                renderUserUI();
+            }
+        }
+        function updateStatsCounters() {
+            const authors = new Set(allPosts.map(p => p.authorName));
+            fastRank.forEach(r => authors.add(r.name));
+            const members = Math.max(authors.size, 1);
+            ['nav-views-count', 'stat-views', 'mob-stat-views'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = viewCount.toLocaleString('pt-BR'); });
+            ['nav-members-count', 'stat-members', 'mob-stat-members'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = members; });
+            ['nav-posts-count', 'stat-posts', 'mob-stat-posts'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = allPosts.length; });
+        }
+
+        function switchMainTab(tab) {
+            document.querySelectorAll('.main-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${tab}`)?.classList.remove('hidden');
+            document.querySelectorAll('.main-tab-btn').forEach(b => b.className = 'main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200');
+            const active = document.getElementById(`tab-btn-${tab}`);
+            if (active) active.className = 'main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-morpho-600 text-white shadow-sm';
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function selectPostCategory(cat) {
+            selectedPostCategory = cat;
+            document.querySelectorAll('.post-cat-btn').forEach(b => b.className = b.dataset.postCat === cat ? 'post-cat-btn text-xs font-semibold px-3 py-1 rounded-full bg-morpho-600 text-white transition' : 'post-cat-btn text-xs font-semibold px-3 py-1 rounded-full bg-skysoft-100 text-morpho-700 transition');
+        }
+        function setFeedFilter(f) {
+            currentFeedFilter = f;
+            document.querySelectorAll('.feed-filter-btn').forEach(b => b.className = b.dataset.filter === f ? 'feed-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-morpho-600 text-white shadow-sm' : 'feed-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600');
+            renderFeed();
+        }
+        function renderFeed() {
+            const container = document.getElementById('posts-feed');
+            const sorted = [...allPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const filtered = currentFeedFilter === 'Tudo' ? sorted : sorted.filter(p => p.category === currentFeedFilter);
+            if (!filtered.length) { container.innerHTML = '<div class="bg-white rounded-3xl border border-skysoft-200 p-8 text-center text-slate-400 text-sm">Nenhuma postagem ainda.</div>'; return; }
+            container.innerHTML = filtered.map(post => {
+                const likes = post.likes || [];
+                const isLiked = likes.includes(localUserId);
+                const imageUrl = post.mediaType === 'image' ? safeMediaUrl(post.mediaUrl, true) : '';
+                const videoUrl = post.mediaType === 'video' ? safeMediaUrl(post.mediaUrl) : '';
+                const mediaHtml = imageUrl ? `<div class="mt-3 rounded-2xl overflow-hidden cursor-zoom-in" data-lightbox-url="${escapeHtml(imageUrl)}"><img src="${escapeHtml(imageUrl)}" alt="Imagem da postagem" loading="lazy" class="w-full max-h-96 object-cover"></div>`
+                    : videoUrl ? `<div class="mt-3 rounded-2xl overflow-hidden bg-black"><video src="${escapeHtml(videoUrl)}" controls preload="metadata" class="w-full max-h-96"></video></div>` : '';
+                const postComments = allComments.filter(comment => comment.postId === post.id)
+                    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                const commentsHtml = postComments.map(comment => `<div class="bg-skysoft-50 border border-skysoft-200 rounded-xl px-3 py-2 text-sm"><strong class="text-morpho-700">${escapeHtml(comment.authorName)}</strong><p class="text-slate-600 mt-1">${escapeHtml(comment.text)}</p></div>`).join('');
+                return `<article class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${post.authorColor || 'from-morpho-500 to-morpho-700'} text-white font-semibold text-sm flex items-center justify-center">${getInitials(post.authorName)}</div>
+                            <div>
+                                <div class="flex items-center gap-2"><h3 class="font-semibold text-morpho-700 text-sm">${escapeHtml(post.authorName)}</h3><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-skysoft-100 text-morpho-600">${escapeHtml(post.category)}</span></div>
+                                <span class="text-xs text-slate-400">${formatTime(post.createdAt)}</span>
+                            </div>
+                        </div>
+                        ${post.authorId === localUserId ? `<button type="button" onclick="deletePost('${post.id}')" class="text-slate-400 hover:text-rose-500 p-1.5"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                    </div>
+                    <p class="mt-3 text-slate-700 text-sm whitespace-pre-line">${escapeHtml(post.text)}</p>
+                    ${mediaHtml}
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="toggleLike('${post.id}')" class="inline-flex items-center gap-1.5 text-sm font-medium ${isLiked ? 'text-morpho-600' : 'text-slate-500'}"><i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-morpho-600' : ''}"></i><span>${likes.length}</span></button>
+                        <button type="button" onclick="toggleComments('${post.id}')" class="ml-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500"><i data-lucide="message-circle" class="w-4 h-4"></i><span>${postComments.length} comentários</span></button>
+                    </div>
+                    <div id="comments-section-${post.id}" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3">
+                        <div class="space-y-2">${commentsHtml || '<p class="text-xs text-slate-400">Nenhum comentário ainda.</p>'}</div>
+                        <form onsubmit="submitComment(event, '${post.id}')" class="flex items-center gap-2">
+                            <input id="comment-input-${post.id}" type="text" required maxlength="500" placeholder="Escreva um comentário..." class="flex-1 bg-skysoft-50 border border-skysoft-200 rounded-full px-4 py-2 text-sm">
+                            <button type="submit" class="bg-morpho-600 text-white px-4 py-2 rounded-full">Enviar</button>
+                        </form>
+                    </div>
+                </article>`;
+            }).join('');
+            container.querySelectorAll('[data-lightbox-url]').forEach(element => {
+                element.addEventListener('click', () => openLightbox(element.dataset.lightboxUrl));
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+        function toggleMediaUrlBox() { document.getElementById('media-url-box').classList.toggle('hidden'); }
+        function applyMediaUrl() {
+            const url = safeMediaUrl(document.getElementById('media-url-input').value);
+            if (!url) { showToast('Informe um link http ou https válido.', true); return; }
+            selectedMedia = { type: /\.(mp4|webm|ogg)(\?.*)?$/i.test(url) ? 'video' : 'image', url };
+            showMediaPreview(selectedMedia);
+            document.getElementById('media-url-box').classList.add('hidden');
+        }
+        function handleImageUpload(e) {
+            const file = e.target.files[0]; if (!file) return;
+            compressImage(file, 900, dataUrl => {
+                selectedMedia = { type: 'image', url: dataUrl };
+                showMediaPreview(selectedMedia);
+            });
+        }
+        function showMediaPreview(m) {
+            document.getElementById('media-preview-container').classList.remove('hidden');
+            const img = document.getElementById('media-preview-img');
+            const vid = document.getElementById('media-preview-video');
+            if (m.type === 'video') { img.classList.add('hidden'); vid.classList.remove('hidden'); vid.src = m.url; }
+            else { vid.classList.add('hidden'); img.classList.remove('hidden'); img.src = m.url; }
+        }
+        function clearMediaPreview() {
+            selectedMedia = null;
+            document.getElementById('media-preview-container').classList.add('hidden');
+            document.getElementById('image-file-input').value = '';
+            document.getElementById('media-url-input').value = '';
+        }
+        function publishPost() {
+            const el = document.getElementById('post-text');
+            const text = el.value.trim();
+            if (!text && !selectedMedia) { showToast('Escreva algo ou adicione uma foto.', true); return; }
+            allPosts.unshift({ id: genId('post'), authorId: localUserId, authorName: userProfile.name, authorColor: userProfile.color, category: selectedPostCategory, text, mediaType: selectedMedia?.type || null, mediaUrl: selectedMedia?.url || null, likes: [], createdAt: Date.now() });
+            saveLS(LS_KEYS.posts, allPosts);
+            el.value = ''; clearMediaPreview(); updateStatsCounters(); renderFeed(); showToast('Publicado!');
+        }
+        function toggleLike(id) {
+            const p = allPosts.find(x => x.id === id); if (!p) return;
+            p.likes = p.likes || [];
+            const i = p.likes.indexOf(localUserId);
+            if (i >= 0) p.likes.splice(i, 1); else p.likes.push(localUserId);
+            saveLS(LS_KEYS.posts, allPosts); renderFeed();
+        }
+        function toggleComments(id) {
+            document.getElementById(`comments-section-${id}`)?.classList.toggle('hidden');
+        }
+        function submitComment(event, postId) {
+            event.preventDefault();
+            const input = document.getElementById(`comment-input-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+            allComments.push({
+                id: genId('comment'),
+                postId,
+                authorId: localUserId,
+                authorName: userProfile.name,
+                text,
+                createdAt: Date.now()
+            });
+            saveLS(LS_KEYS.comments, allComments);
+            updateStatsCounters();
+            renderFeed();
+            document.getElementById(`comments-section-${postId}`)?.classList.remove('hidden');
+            showToast('Comentário enviado!');
+        }
+        function deletePost(id) {
+            allPosts = allPosts.filter(x => x.id !== id);
+            allComments = allComments.filter(comment => comment.postId !== id);
+            saveLS(LS_KEYS.posts, allPosts); updateStatsCounters(); renderFeed();
+        }
+
+        function handleQuickMealImage(e) {
+            const file = e.target.files[0]; if (!file) return;
+            compressImage(file, 700, dataUrl => {
+                quickMealUploadedImage = dataUrl;
+                document.getElementById('quick-meal-preview-img').src = dataUrl;
+                document.getElementById('quick-meal-preview-wrap').classList.remove('hidden');
+            });
+        }
+        function clearQuickMealImage() { quickMealUploadedImage = ''; document.getElementById('quick-meal-file').value = ''; document.getElementById('quick-meal-preview-wrap').classList.add('hidden'); }
+        function addQuickMeal() {
+            const titleEl = document.getElementById('quick-meal-title');
+            const title = titleEl.value.trim();
+            if (!title) { showToast('Digite o título do prato!', true); return; }
+            const imageUrl = quickMealUploadedImage || safeMediaUrl(document.getElementById('quick-meal-image-url').value);
+            allMeals.unshift({ id: genId('meal'), category: document.getElementById('quick-meal-category').value, title, description: document.getElementById('quick-meal-desc').value.trim() || 'Sem descrição.', imageUrl, authorId: localUserId, authorName: userProfile.name, createdAt: Date.now() });
+            saveLS(LS_KEYS.meals, allMeals);
+            titleEl.value = ''; document.getElementById('quick-meal-desc').value = ''; document.getElementById('quick-meal-image-url').value = ''; clearQuickMealImage();
+            renderMeals(); showToast('Refeição adicionada!');
+        }
+        function setMealFilter(f) {
+            currentMealFilter = f;
+            document.querySelectorAll('.meal-filter-btn').forEach(b => b.className = b.dataset.mealFilter === f ? 'meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-morpho-600 text-white' : 'meal-filter-btn shrink-0 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white border border-skysoft-200 text-slate-600');
+            renderMeals();
+        }
+        function renderMeals() {
+            const grid = document.getElementById('meals-grid');
+            const list = currentMealFilter === 'Todas' ? allMeals : allMeals.filter(m => m.category === currentMealFilter);
+            if (!list.length) { grid.innerHTML = '<div class="col-span-full bg-white rounded-3xl border border-skysoft-200 p-8 text-center text-slate-400 text-sm">Nenhuma opção aqui ainda.</div>'; return; }
+            grid.innerHTML = list.map(m => {
+                const imageUrl = safeMediaUrl(m.imageUrl, true);
+                return `<div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm overflow-hidden flex flex-col">
+                ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" data-lightbox-url="${escapeHtml(imageUrl)}" class="w-full h-44 object-cover cursor-zoom-in" loading="lazy">` : ''}
+                <div class="p-5 flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-2"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-skysoft-100 text-morpho-700">${escapeHtml(m.category)}</span><button type="button" onclick="deleteMeal('${m.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+                    <h3 class="font-serif text-lg font-bold text-morpho-700 mb-1">${escapeHtml(m.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 flex-1">${escapeHtml(m.description)}</p>
+                </div>
+            </div>`;
+            }).join('');
+            grid.querySelectorAll('[data-lightbox-url]').forEach(element => {
+                element.addEventListener('click', () => openLightbox(element.dataset.lightboxUrl));
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+        function deleteMeal(id) { allMeals = allMeals.filter(m => m.id !== id); saveLS(LS_KEYS.meals, allMeals); renderMeals(); }
+
+        const tips = ['Beba um copo de água devagar e espere 10 minutos.', 'Pergunte-se se é fome física ou ansiedade.', 'Mude de cômodo ou estique o corpo por 5 minutos.'];
+        function showCravingTip() { const b = document.getElementById('craving-tip-box'); b.textContent = tips[Math.floor(Math.random() * tips.length)]; b.classList.remove('hidden'); }
+        let breathTimer = null, breathingActive = false;
+        function toggleBreathing() {
+            const btn = document.getElementById('breath-toggle-btn'), circle = document.getElementById('breath-circle'), label = document.getElementById('breath-label'), count = document.getElementById('breath-count');
+            if (breathingActive) { breathingActive = false; clearInterval(breathTimer); btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Iniciar respiração</span>'; label.textContent = 'Pronta'; count.textContent = '—'; circle.style.transform = 'scale(1)'; if (window.lucide) lucide.createIcons(); return; }
+            breathingActive = true; btn.innerHTML = '<i data-lucide="square" class="w-4 h-4"></i><span>Parar</span>'; if (window.lucide) lucide.createIcons();
+            const phases = [{ n: 'Inspire', d: 4, s: 1.4 }, { n: 'Segure', d: 7, s: 1.4 }, { n: 'Solte', d: 8, s: 0.92 }];
+            let i = 0, r = phases[0].d;
+            const apply = () => { label.textContent = phases[i].n; count.textContent = r + 's'; circle.style.transitionDuration = phases[i].d + 's'; circle.style.transform = `scale(${phases[i].s})`; };
+            apply();
+            breathTimer = setInterval(() => { r--; if (r <= 0) { i = (i + 1) % phases.length; r = phases[i].d; apply(); } else count.textContent = r + 's'; }, 1000);
+        }
+        function saveJournalEntry() {
+            const noteEl = document.getElementById('journal-note'); const note = noteEl.value.trim();
+            if (!note) { showToast('Escreva algo para salvar.', true); return; }
+            allJournal.unshift({ id: genId('jrn'), feeling: document.getElementById('journal-feeling').value, note, createdAt: Date.now() });
+            saveLS(LS_KEYS.journal, allJournal); noteEl.value = ''; renderJournal(); showToast('Salvo!');
+        }
+        function renderJournal() {
+            const list = document.getElementById('journal-list');
+            list.innerHTML = allJournal.length ? allJournal.map(j => `<div class="bg-skysoft-50 border border-skysoft-200 rounded-2xl p-3 text-sm"><span class="text-xs font-semibold text-morpho-700">${escapeHtml(j.feeling)}</span><p class="text-slate-700 mt-1">${escapeHtml(j.note)}</p></div>`).join('') : '<p class="text-xs text-slate-400">Nenhum registro ainda.</p>';
+        }
+
+        function chooseFastMode(mode) {
+            if (fastState.startMs && !fastState.endMs) { showToast('Finalize o jejum atual antes de trocar.', true); return; }
+            fastState.mode = mode; fastState.startMs = null; fastState.endMs = null;
+            saveLS(LS_KEYS.fastState, fastState); syncFastUI();
+        }
+        function startFastTimer() {
+            if (fastState.startMs && !fastState.endMs) return;
+            syncNameFromFastInput();
+            fastState.startMs = Date.now(); fastState.endMs = null;
+            saveLS(LS_KEYS.fastState, fastState); syncFastUI(); showToast('Cronômetro iniciado!');
+        }
+        function finishFastTimer() {
+            if (!fastState.startMs || fastState.endMs) return;
+            fastState.endMs = Date.now();
+            const mins = Math.max(1, Math.round((fastState.endMs - fastState.startMs) / 60000));
+            const isTogether = fastState.mode === 'together';
+            const shouldSave = isTogether || document.getElementById('fast-share-toggle').checked;
+            if (shouldSave) {
+                const name = (document.getElementById('fast-member-name').value.trim() || userProfile.name);
+                let row = fastRank.find(r => r.name.toLowerCase() === name.toLowerCase());
+                if (!row) { row = { name, togetherCount: 0, togetherMinutes: 0, soloCount: 0, soloMinutes: 0 }; fastRank.push(row); }
+                if (isTogether) { row.togetherCount++; row.togetherMinutes += mins; }
+                else { row.soloCount++; row.soloMinutes += mins; }
+                saveLS(LS_KEYS.fastRank, fastRank); renderFastRanking(); updateStatsCounters();
+            }
+            saveLS(LS_KEYS.fastState, fastState); syncFastUI(); showToast(`Finalizado! +${formatDuration(mins)}`);
+        }
+        function resetFastTimer() { clearInterval(fastInterval); fastState.startMs = null; fastState.endMs = null; saveLS(LS_KEYS.fastState, fastState); syncFastUI(); }
+        function updateFastDisplay() {
+            const el = document.getElementById('fast-timer-display');
+            if (!fastState.startMs) { el.textContent = '00:00:00'; return; }
+            const sec = Math.max(0, Math.floor(((fastState.endMs || Date.now()) - fastState.startMs) / 1000));
+            el.textContent = `${String(Math.floor(sec / 3600)).padStart(2, '0')}:${String(Math.floor((sec % 3600) / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }
+        function syncFastUI() {
+            clearInterval(fastInterval);
+            const isTogether = fastState.mode === 'together';
+            document.getElementById('fast-mode-together').className = isTogether ? 'p-4 rounded-2xl border-2 border-morpho-500 bg-skysoft-100 text-morpho-700 font-bold' : 'p-4 rounded-2xl border border-skysoft-200 bg-white text-morpho-700 font-bold';
+            document.getElementById('fast-mode-solo').className = !isTogether ? 'p-4 rounded-2xl border-2 border-morpho-500 bg-skysoft-100 text-morpho-700 font-bold' : 'p-4 rounded-2xl border border-skysoft-200 bg-white text-morpho-700 font-bold';
+            document.getElementById('fast-timer-title').textContent = isTogether ? 'Cronômetro coletivo' : 'Meu cronômetro pessoal';
+            document.getElementById('fast-privacy-wrap').classList.toggle('hidden', isTogether);
+            document.getElementById('fast-share-toggle').checked = fastState.share !== false;
+            const startEl = document.getElementById('fast-start-time'), endEl = document.getElementById('fast-end-time'), statusEl = document.getElementById('fast-status');
+            const startBtn = document.getElementById('fast-btn-start'), finishBtn = document.getElementById('fast-btn-finish');
+            if (!fastState.startMs) { startEl.value = ''; endEl.value = ''; statusEl.textContent = 'Nenhum registro iniciado.'; startBtn.disabled = false; finishBtn.disabled = true; }
+            else if (!fastState.endMs) { startEl.value = formatFullDateTime(fastState.startMs); endEl.value = ''; statusEl.textContent = 'Em andamento...'; startBtn.disabled = true; finishBtn.disabled = false; fastInterval = setInterval(updateFastDisplay, 1000); }
+            else { startEl.value = formatFullDateTime(fastState.startMs); endEl.value = formatFullDateTime(fastState.endMs); statusEl.textContent = 'Finalizado.'; startBtn.disabled = false; finishBtn.disabled = true; }
+            updateFastDisplay();
+        }
+        function renderFastRanking() {
+            const top = [...fastRank].filter(r => (r.togetherMinutes || 0) > 0).sort((a, b) => b.togetherMinutes - a.togetherMinutes).slice(0, 3);
+            const medals = ['🥇', '🥈', '🥉'];
+            document.getElementById('fast-ranking-list').innerHTML = top.length ? top.map((r, i) => `<li class="py-3 flex items-center justify-between"><span>${medals[i]} <strong>${escapeHtml(r.name)}</strong></span><span class="font-bold text-morpho-700">${formatDuration(r.togetherMinutes)}</span></li>`).join('') : '<li class="py-3 text-xs text-slate-400">Sem registros ainda.</li>';
+            const totals = [...fastRank].map(r => ({ ...r, totalMins: (r.togetherMinutes || 0) + (r.soloMinutes || 0), totalCount: (r.togetherCount || 0) + (r.soloCount || 0) })).sort((a, b) => b.totalMins - a.totalMins);
+            document.getElementById('fast-totals-list').innerHTML = totals.map(r => `<div class="flex items-center justify-between bg-skysoft-50 border border-skysoft-200 rounded-2xl px-4 py-3 text-sm"><div><strong>${escapeHtml(r.name)}</strong><div class="text-xs text-slate-500">${r.totalCount} jejuns</div></div><strong class="text-morpho-700">${formatDuration(r.totalMins)}</strong></div>`).join('');
+        }
+
+        function updateProfileModalPreview() {
+            const p = document.getElementById('profile-modal-preview');
+            const n = document.getElementById('profile-name-input').value.trim() || userProfile.name;
+            p.className = `w-20 h-20 rounded-full bg-gradient-to-br ${tempAvatarColor} text-white text-2xl font-bold flex items-center justify-center overflow-hidden border-2 border-skysoft-200`;
+            renderAvatarContent(p, n, tempAvatarPhoto);
+        }
+        function handleProfilePhotoUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { tempAvatarPhoto = ev.target.result; updateProfileModalPreview(); }; r.readAsDataURL(f); }
+        function handleProfilePhotoUrl(v) { tempAvatarPhoto = v.trim(); updateProfileModalPreview(); }
+        function clearProfilePhoto() { tempAvatarPhoto = ''; document.getElementById('profile-photo-file').value = ''; document.getElementById('profile-photo-url').value = ''; updateProfileModalPreview(); }
+        function openProfileModal() {
+            document.getElementById('profile-name-input').value = userProfile.name;
+            tempAvatarColor = userProfile.color || 'from-morpho-500 to-morpho-700';
+            tempAvatarPhoto = userProfile.photo || '';
+            updateProfileModalPreview();
+            const m = document.getElementById('profile-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+        function closeProfileModal() { const m = document.getElementById('profile-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+        function selectAvatarColor(el, c) { tempAvatarColor = c; updateProfileModalPreview(); }
+        function saveProfile() {
+            const name = document.getElementById('profile-name-input').value.trim();
+            if (!name) { showToast('Digite seu nome ou apelido.', true); return; }
+            userProfile = { name, color: tempAvatarColor, photo: tempAvatarPhoto };
+            saveLS(LS_KEYS.profile, userProfile); renderUserUI(); renderFeed(); closeProfileModal(); showToast(`Bem-vinda, ${name}!`);
+        }
+        function openLightbox(url) { document.getElementById('lightbox-img').src = url; const b = document.getElementById('image-lightbox'); b.classList.remove('hidden'); b.classList.add('flex'); }
+        function closeLightbox() { const b = document.getElementById('image-lightbox'); b.classList.add('hidden'); b.classList.remove('flex'); }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderUserUI(); updateStatsCounters(); renderFeed(); renderMeals(); renderJournal(); renderFastRanking(); syncFastUI();
+            document.getElementById('fast-member-name').addEventListener('blur', syncNameFromFastInput);
+            document.getElementById('fast-share-toggle').addEventListener('change', e => { fastState.share = e.target.checked; saveLS(LS_KEYS.fastState, fastState); });
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
 </body>
 </html>

@@ -1,3 +1,6 @@
+-- For no-email profiles, enable anonymous sign-ins in Supabase Auth settings.
+-- This project setting cannot be enabled from SQL.
+
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null check (char_length(display_name) between 1 and 30),

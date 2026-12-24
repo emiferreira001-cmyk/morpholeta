@@ -380,26 +380,34 @@
         </div>
     </main>
 
-    <!-- MODAL DE CADASTRO E LOGIN -->
+    <!-- MODAL DE PERFIL E LOGIN -->
     <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-skysoft-200">
             <div class="flex items-center justify-between mb-3">
-                <h3 id="auth-title" class="font-serif text-xl font-bold text-morpho-700">Entrar na comunidade</h3>
+                <h3 id="auth-title" class="font-serif text-xl font-bold text-morpho-700">Criar meu perfil</h3>
                 <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500" aria-label="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <p id="auth-help" class="text-xs text-slate-500 mb-4">Crie uma conta para publicar, comentar e curtir com todas.</p>
+            <p id="auth-help" class="text-xs text-slate-500 mb-4">Escolha um nome e uma foto para participar. Seu perfil ficará salvo neste aparelho; sem e-mail, não será possível recuperá-lo em outro aparelho.</p>
             <div class="space-y-3">
                 <label id="auth-name-wrap" class="block text-xs font-semibold text-slate-600">Nome ou apelido
                     <input id="auth-name" type="text" maxlength="30" autocomplete="nickname" class="mt-1 w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
                 </label>
-                <label class="block text-xs font-semibold text-slate-600">E-mail
+                <div id="auth-photo-wrap" class="flex items-center gap-3">
+                    <div id="auth-photo-preview" class="w-12 h-12 rounded-full bg-skysoft-100 text-morpho-700 font-bold flex items-center justify-center overflow-hidden">M</div>
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold bg-skysoft-100 text-morpho-700 px-3 py-2 rounded-full">
+                        <i data-lucide="camera" class="w-3.5 h-3.5"></i><span>Adicionar foto (opcional)</span>
+                        <input type="file" id="auth-photo-file" accept="image/*" class="hidden" onchange="handleAuthPhotoUpload(event)">
+                    </label>
+                    <button id="auth-photo-clear" type="button" onclick="clearAuthPhoto()" class="hidden text-xs text-slate-500 hover:text-rose-500">Remover</button>
+                </div>
+                <label id="auth-email-wrap" class="hidden block text-xs font-semibold text-slate-600">E-mail
                     <input id="auth-email" type="email" autocomplete="email" required class="mt-1 w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
                 </label>
-                <label class="block text-xs font-semibold text-slate-600">Senha
+                <label id="auth-password-wrap" class="hidden block text-xs font-semibold text-slate-600">Senha
                     <input id="auth-password" type="password" minlength="8" autocomplete="new-password" required class="mt-1 w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
                 </label>
-                <button id="auth-submit" type="button" onclick="submitAuth()" class="w-full bg-morpho-600 hover:bg-morpho-700 text-white font-semibold py-2.5 rounded-xl text-sm">Criar conta</button>
-                <button id="auth-switch" type="button" onclick="toggleAuthMode()" class="w-full text-morpho-700 text-sm font-semibold">Já tem conta? Entrar</button>
+                <button id="auth-submit" type="button" onclick="submitAuth()" class="w-full bg-morpho-600 hover:bg-morpho-700 text-white font-semibold py-2.5 rounded-xl text-sm">Continuar</button>
+                <button id="auth-switch" type="button" onclick="toggleAuthMode()" class="w-full text-morpho-700 text-sm font-semibold">Já tenho uma conta por e-mail</button>
                 <p id="auth-message" role="status" class="text-xs text-slate-500"></p>
             </div>
         </div>
@@ -413,6 +421,7 @@
                 <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <p class="text-xs text-slate-500 mb-4">Seu perfil é compartilhado com as participantes da comunidade.</p>
+            <p id="profile-device-note" class="hidden text-xs text-amber-700 bg-amber-50 rounded-xl p-3 mb-4">Este perfil sem e-mail fica salvo neste aparelho. Se limpar os dados do navegador ou trocar de aparelho, não será possível recuperá-lo.</p>
             <div class="space-y-4">
                 <div class="flex flex-col items-center gap-2">
                     <div id="profile-modal-preview" class="w-20 h-20 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 text-white text-2xl font-bold flex items-center justify-center overflow-hidden border-2 border-skysoft-200">M</div>
@@ -439,7 +448,7 @@
                     <button type="button" onclick="selectAvatarColor(this, 'from-rose-400 to-pink-500')" class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-pink-500"></button>
                 </div>
                 <button type="button" onclick="saveProfile()" class="w-full bg-morpho-600 hover:bg-morpho-700 text-white font-semibold py-2.5 rounded-xl text-sm">Salvar Perfil</button>
-                <button type="button" onclick="signOut()" class="w-full text-rose-600 hover:bg-rose-50 font-semibold py-2 rounded-xl text-sm">Sair da conta</button>
+                <button id="profile-signout-btn" type="button" onclick="signOut()" class="w-full text-rose-600 hover:bg-rose-50 font-semibold py-2 rounded-xl text-sm">Sair da conta</button>
             </div>
         </div>
     </div>
@@ -746,6 +755,7 @@
         }
 
         function openAuthModal() {
+            setAuthMode('anonymous');
             const modal = document.getElementById('auth-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -758,17 +768,42 @@
             modal.classList.remove('flex');
         }
 
-        function toggleAuthMode() {
-            authMode = authMode === 'signup' ? 'login' : 'signup';
-            document.getElementById('auth-title').textContent = authMode === 'signup' ? 'Criar conta' : 'Entrar na comunidade';
-            document.getElementById('auth-help').textContent = authMode === 'signup'
-                ? 'Crie uma conta para publicar, comentar e curtir com todas.'
-                : 'Entre para acessar seu perfil e participar do Feed.';
-            document.getElementById('auth-name-wrap').classList.toggle('hidden', authMode === 'login');
-            document.getElementById('auth-submit').textContent = authMode === 'signup' ? 'Criar conta' : 'Entrar';
-            document.getElementById('auth-switch').textContent = authMode === 'signup' ? 'Já tem conta? Entrar' : 'Ainda não tem conta? Criar conta';
-            document.getElementById('auth-password').autocomplete = authMode === 'signup' ? 'new-password' : 'current-password';
+        function setAuthMode(mode) {
+            authMode = mode;
+            const isLogin = mode === 'login';
+            document.getElementById('auth-title').textContent = isLogin ? 'Entrar na comunidade' : 'Criar meu perfil';
+            document.getElementById('auth-help').textContent = isLogin
+                ? 'Entre com os dados de uma conta criada anteriormente por e-mail.'
+                : 'Escolha um nome e uma foto para participar. Seu perfil ficará salvo neste aparelho; sem e-mail, não será possível recuperá-lo em outro aparelho.';
+            document.getElementById('auth-name-wrap').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-photo-wrap').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-email-wrap').classList.toggle('hidden', !isLogin);
+            document.getElementById('auth-password-wrap').classList.toggle('hidden', !isLogin);
+            document.getElementById('auth-submit').textContent = isLogin ? 'Entrar' : 'Continuar';
+            document.getElementById('auth-switch').textContent = isLogin ? 'Criar perfil sem e-mail ou senha' : 'Já tenho uma conta por e-mail';
+            document.getElementById('auth-password').autocomplete = 'current-password';
             document.getElementById('auth-message').textContent = '';
+        }
+
+        function toggleAuthMode() {
+            setAuthMode(authMode === 'anonymous' ? 'login' : 'anonymous');
+        }
+
+        function handleAuthPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, 500, dataUrl => {
+                authPhotoData = dataUrl;
+                document.getElementById('auth-photo-preview').innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="" class="w-full h-full object-cover">`;
+                document.getElementById('auth-photo-clear').classList.remove('hidden');
+            });
+        }
+
+        function clearAuthPhoto() {
+            authPhotoData = '';
+            document.getElementById('auth-photo-file').value = '';
+            document.getElementById('auth-photo-preview').textContent = getInitials(document.getElementById('auth-name').value);
+            document.getElementById('auth-photo-clear').classList.add('hidden');
         }
 
         async function submitAuth() {
@@ -776,31 +811,49 @@
             const password = document.getElementById('auth-password').value;
             const name = document.getElementById('auth-name').value.trim();
             const message = document.getElementById('auth-message');
-            if (!email || password.length < 8 || (authMode === 'signup' && !name)) {
-                message.textContent = authMode === 'signup'
-                    ? 'Informe nome, e-mail e senha com pelo menos 8 caracteres.'
-                    : 'Informe e-mail e senha (mínimo de 8 caracteres).';
+            if (authMode === 'anonymous' && !name) {
+                message.textContent = 'Informe seu nome ou apelido para continuar.';
+                return;
+            }
+            if (authMode === 'login' && (!email || password.length < 8)) {
+                message.textContent = 'Informe e-mail e senha (mínimo de 8 caracteres).';
                 return;
             }
             const button = document.getElementById('auth-submit');
             button.disabled = true;
-            message.textContent = 'Conectando...';
+            message.textContent = authMode === 'anonymous' ? 'Criando seu perfil...' : 'Entrando...';
             try {
-                const response = authMode === 'signup'
-                    ? await authRequest('signup', { email, password, data: { display_name: name } })
+                const response = authMode === 'anonymous'
+                    ? await authRequest('signup', { data: { display_name: name } })
                     : await authRequest('token?grant_type=password', { email, password });
                 if (!response.access_token) {
-                    message.textContent = 'Conta criada. Confirme o link enviado ao seu e-mail e depois entre.';
+                    message.textContent = 'Não foi possível iniciar um perfil sem senha. Confira se os acessos anônimos estão ativados nas configurações de autenticação do Supabase.';
                     return;
                 }
                 storeAuthSession({ ...response, expires_at: Date.now() + (response.expires_in || 3600) * 1000 });
                 await ensureProfile(name);
+                let photoError = '';
+                if (authMode === 'anonymous' && authPhotoData) {
+                    try {
+                        const photo = await uploadSharedMedia(authPhotoData);
+                        await cloudRequest(`/rest/v1/profiles?id=eq.${currentUser.id}`, {
+                            method: 'PATCH',
+                            body: { avatar_url: photo },
+                            prefer: 'return=minimal'
+                        });
+                        userProfile.photo = photo;
+                    } catch (error) {
+                        photoError = error.message;
+                    }
+                }
                 await loadSharedData();
                 renderUserUI();
                 renderFeed();
                 renderMeals();
                 closeAuthModal();
-                showToast(authMode === 'signup' ? 'Conta criada. Bem-vinda!' : 'Você entrou na comunidade!');
+                showToast(photoError ? `Perfil criado, mas a foto não foi salva: ${photoError}` : authMode === 'anonymous' ? 'Seu perfil está pronto. Bem-vinda!' : 'Você entrou na comunidade!', Boolean(photoError));
+                authPhotoData = '';
+                document.getElementById('auth-photo-file').value = '';
                 startSharedRefresh();
             } catch (error) {
                 message.textContent = error.message;
@@ -810,6 +863,10 @@
         }
 
         async function signOut() {
+            if (currentUser?.is_anonymous) {
+                showToast('Este perfil não pode ser recuperado após sair.', true);
+                return;
+            }
             try {
                 if (authSession?.access_token) {
                     await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
@@ -876,7 +933,8 @@
         let fastInterval = null;
         let authSession = loadLS(SUPABASE_SESSION_KEY, null);
         let currentUser = null;
-        let authMode = 'signup';
+        let authMode = 'anonymous';
+        let authPhotoData = '';
         let sharedRefreshTimer = null;
 
         function getInitials(name) {
@@ -911,6 +969,8 @@
             renderAvatarContent(ha, userProfile.name, userProfile.photo);
             renderAvatarContent(ca, userProfile.name, userProfile.photo);
             document.getElementById('header-username').textContent = currentUser ? userProfile.name : 'Entrar / Cadastrar';
+            document.getElementById('profile-signout-btn').classList.toggle('hidden', Boolean(currentUser?.is_anonymous));
+            document.getElementById('profile-device-note').classList.toggle('hidden', !currentUser?.is_anonymous);
             const fi = document.getElementById('fast-member-name');
             if (fi && document.activeElement !== fi) fi.value = userProfile.name;
         }

@@ -156,7 +156,7 @@
                 <div class="relative z-10 max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-morpho-600 bg-white/90 border border-skysoft-200 px-3 py-1 rounded-full mb-3"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Nosso cantinho especial</span>
                     <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-morpho-700 mb-2.5 leading-tight">Bem-vinda à Comunidade <span class="text-morpho-500">Morphóleta</span></h1>
-                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Compartilhe fotos, vídeos, momentos de seus Desafios, NFs e Pratos. Sem login de conta — só nome e foto opcional.</p>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Compartilhe fotos, vídeos, momentos de seus Desafios, NFs e Pratos. Crie uma conta para participar e acompanhar as publicações da comunidade.</p>
                 </div>
             </div>
 
@@ -327,6 +327,7 @@
         <div id="section-jejum" class="main-section hidden max-w-3xl mx-auto space-y-6">
             <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
                 <h2 class="font-serif text-2xl font-bold text-morpho-700 mb-3">Jejum em Cia</h2>
+                <p class="text-sm text-slate-600 bg-skysoft-50 border border-skysoft-200 rounded-xl p-3 mb-4">O cronômetro é apenas um registro, não uma recomendação. Jejum não é adequado para todas as pessoas; não use o ranking para prolongar um jejum e procure orientação de um profissional de saúde.</p>
                 <label for="fast-member-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Seu nome ou apelido</label>
                 <input id="fast-member-name" type="text" maxlength="30" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-4 py-2.5 text-sm mb-4">
                 <div class="grid grid-cols-2 gap-3">
@@ -379,6 +380,31 @@
         </div>
     </main>
 
+    <!-- MODAL DE CADASTRO E LOGIN -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-skysoft-200">
+            <div class="flex items-center justify-between mb-3">
+                <h3 id="auth-title" class="font-serif text-xl font-bold text-morpho-700">Entrar na comunidade</h3>
+                <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500" aria-label="Fechar"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p id="auth-help" class="text-xs text-slate-500 mb-4">Crie uma conta para publicar, comentar e curtir com todas.</p>
+            <div class="space-y-3">
+                <label id="auth-name-wrap" class="block text-xs font-semibold text-slate-600">Nome ou apelido
+                    <input id="auth-name" type="text" maxlength="30" autocomplete="nickname" class="mt-1 w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
+                </label>
+                <label class="block text-xs font-semibold text-slate-600">E-mail
+                    <input id="auth-email" type="email" autocomplete="email" required class="mt-1 w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
+                </label>
+                <label class="block text-xs font-semibold text-slate-600">Senha
+                    <input id="auth-password" type="password" minlength="8" autocomplete="new-password" required class="mt-1 w-full border border-skysoft-200 bg-skysoft-50 rounded-xl px-3.5 py-2.5 text-sm">
+                </label>
+                <button id="auth-submit" type="button" onclick="submitAuth()" class="w-full bg-morpho-600 hover:bg-morpho-700 text-white font-semibold py-2.5 rounded-xl text-sm">Criar conta</button>
+                <button id="auth-switch" type="button" onclick="toggleAuthMode()" class="w-full text-morpho-700 text-sm font-semibold">Já tem conta? Entrar</button>
+                <p id="auth-message" role="status" class="text-xs text-slate-500"></p>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL PERFIL -->
     <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-skysoft-200 max-h-[92vh] overflow-y-auto">
@@ -386,7 +412,7 @@
                 <h3 class="font-serif text-xl font-bold text-morpho-700">Seu Perfil</h3>
                 <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Sem conta Google, e-mail ou senha. Apenas nome e foto opcional.</p>
+            <p class="text-xs text-slate-500 mb-4">Seu perfil é compartilhado com as participantes da comunidade.</p>
             <div class="space-y-4">
                 <div class="flex flex-col items-center gap-2">
                     <div id="profile-modal-preview" class="w-20 h-20 rounded-full bg-gradient-to-br from-morpho-500 to-morpho-700 text-white text-2xl font-bold flex items-center justify-center overflow-hidden border-2 border-skysoft-200">M</div>
@@ -413,6 +439,7 @@
                     <button type="button" onclick="selectAvatarColor(this, 'from-rose-400 to-pink-500')" class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-pink-500"></button>
                 </div>
                 <button type="button" onclick="saveProfile()" class="w-full bg-morpho-600 hover:bg-morpho-700 text-white font-semibold py-2.5 rounded-xl text-sm">Salvar Perfil</button>
+                <button type="button" onclick="signOut()" class="w-full text-rose-600 hover:bg-rose-50 font-semibold py-2 rounded-xl text-sm">Sair da conta</button>
             </div>
         </div>
     </div>
@@ -428,6 +455,10 @@
     </div>
 
     <script>
+        const SUPABASE_URL = 'https://qszifewxgzzmkbbutdxj.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pwAUTHV4E3rUnrJ7FHxrig_nq3ehbQS';
+        const SUPABASE_SESSION_KEY = 'morpholeta_supabase_session_v1';
+
         const LS_KEYS = {
             uid: 'morpholeta_uid_v3',
             profile: 'morpholeta_profile_v3',
@@ -507,6 +538,299 @@
             toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
+        async function cloudRequest(path, options = {}) {
+            const headers = { apikey: SUPABASE_PUBLISHABLE_KEY, ...(options.headers || {}) };
+            if (authSession?.access_token) headers.Authorization = `Bearer ${authSession.access_token}`;
+            if (options.body && !(options.body instanceof Blob)) headers['Content-Type'] = 'application/json';
+            if (options.prefer) headers.Prefer = options.prefer;
+            const response = await fetch(`${SUPABASE_URL}${path}`, {
+                method: options.method || 'GET',
+                headers,
+                body: options.body instanceof Blob ? options.body : options.body ? JSON.stringify(options.body) : undefined
+            });
+            const text = await response.text();
+            let result = null;
+            if (text) {
+                try { result = JSON.parse(text); }
+                catch { result = text; }
+            }
+            if (!response.ok) {
+                const message = result?.message || result?.msg || result?.error_description || `HTTP ${response.status}`;
+                throw new Error(message);
+            }
+            return result;
+        }
+
+        async function authRequest(path, body) {
+            const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+                method: 'POST',
+                headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.msg || result.message || result.error_description || 'Falha de autenticação.');
+            return result;
+        }
+
+        function storeAuthSession(session) {
+            authSession = session;
+            saveLS(SUPABASE_SESSION_KEY, session);
+            currentUser = session?.user || null;
+            localUserId = currentUser?.id || localUserId;
+        }
+
+        async function refreshAuthSession() {
+            if (!authSession?.refresh_token) return false;
+            try {
+                const response = await authRequest('token?grant_type=refresh_token', { refresh_token: authSession.refresh_token });
+                storeAuthSession({ ...response, expires_at: Date.now() + (response.expires_in || 3600) * 1000 });
+                return true;
+            } catch (error) {
+                storeAuthSession(null);
+                localStorage.removeItem(SUPABASE_SESSION_KEY);
+                return false;
+            }
+        }
+
+        async function ensureFreshAuth() {
+            if (authSession?.expires_at && authSession.expires_at < Date.now() + 60000) {
+                if (!await refreshAuthSession()) throw new Error('Sua sessão expirou. Entre novamente.');
+            }
+            if (!authSession?.access_token || !currentUser) throw new Error('Entre ou crie uma conta para continuar.');
+        }
+
+        function mapSharedPost(row, profile, likes) {
+            return {
+                id: row.id,
+                authorId: row.user_id,
+                authorName: profile?.display_name || 'Participante',
+                authorColor: profile?.avatar_color || 'from-morpho-500 to-morpho-700',
+                authorPhoto: profile?.avatar_url || '',
+                category: row.category,
+                text: row.body || '',
+                mediaType: row.media_type,
+                mediaUrl: row.media_url,
+                likes: likes.filter(like => like.post_id === row.id).map(like => like.user_id),
+                createdAt: new Date(row.created_at).getTime()
+            };
+        }
+
+        async function loadSharedData() {
+            const postRows = await cloudRequest('/rest/v1/posts?select=*&order=created_at.desc&limit=200') || [];
+            const mealRows = await cloudRequest('/rest/v1/meals?select=*&order=created_at.desc&limit=200') || [];
+            const postIds = postRows.map(post => post.id);
+            const likes = postIds.length
+                ? await cloudRequest(`/rest/v1/likes?select=post_id,user_id&post_id=in.(${postIds.join(',')})`)
+                : [];
+            const comments = postIds.length
+                ? await cloudRequest(`/rest/v1/comments?select=*&post_id=in.(${postIds.join(',')})&order=created_at.asc`)
+                : [];
+            const ids = [...new Set([
+                ...postRows.map(row => row.user_id),
+                ...mealRows.map(row => row.user_id),
+                ...(comments || []).map(row => row.user_id)
+            ].filter(Boolean))];
+            const profiles = ids.length
+                ? await cloudRequest(`/rest/v1/profiles?select=id,display_name,avatar_color,avatar_url&id=in.(${ids.join(',')})`)
+                : [];
+            const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
+
+            allPosts = postRows.map(row => mapSharedPost(row, profileMap.get(row.user_id), likes || []));
+            allComments = (comments || []).map(row => ({
+                id: row.id,
+                postId: row.post_id,
+                authorId: row.user_id,
+                authorName: profileMap.get(row.user_id)?.display_name || 'Participante',
+                text: row.body,
+                createdAt: new Date(row.created_at).getTime()
+            }));
+            allMeals = mealRows.map(row => ({
+                id: row.id,
+                category: row.category,
+                title: row.title,
+                description: row.description,
+                imageUrl: row.image_url,
+                authorId: row.user_id,
+                authorName: profileMap.get(row.user_id)?.display_name || 'Participante',
+                createdAt: new Date(row.created_at).getTime()
+            }));
+            updateStatsCounters();
+        }
+
+        async function uploadSharedMedia(dataUrl) {
+            const safeUrl = safeMediaUrl(dataUrl);
+            if (safeUrl) return safeUrl;
+            await ensureFreshAuth();
+            const blob = await fetch(dataUrl).then(response => response.blob());
+            const extension = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : blob.type === 'image/gif' ? 'gif' : 'jpg';
+            const filePath = `${currentUser.id}/${genId('image')}.${extension}`;
+            const response = await fetch(`${SUPABASE_URL}/storage/v1/object/community-media/${filePath}`, {
+                method: 'POST',
+                headers: {
+                    apikey: SUPABASE_PUBLISHABLE_KEY,
+                    Authorization: `Bearer ${authSession.access_token}`,
+                    'Content-Type': blob.type || 'image/jpeg',
+                    'x-upsert': 'false'
+                },
+                body: blob
+            });
+            if (!response.ok) {
+                const detail = await response.json().catch(() => ({}));
+                throw new Error(detail.message || 'Não foi possível enviar a imagem.');
+            }
+            return `${SUPABASE_URL}/storage/v1/object/public/community-media/${filePath}`;
+        }
+
+        async function ensureProfile(displayName) {
+            const rows = await cloudRequest(`/rest/v1/profiles?select=*&id=eq.${currentUser.id}`);
+            if (rows?.[0]) {
+                userProfile = { name: rows[0].display_name, color: rows[0].avatar_color, photo: rows[0].avatar_url || '' };
+                return;
+            }
+            const name = displayName || currentUser.user_metadata?.display_name || currentUser.email?.split('@')[0] || 'Morphóleta';
+            await cloudRequest('/rest/v1/profiles', {
+                method: 'POST',
+                body: { id: currentUser.id, display_name: name.slice(0, 30), avatar_color: userProfile.color, avatar_url: '' },
+                prefer: 'return=minimal'
+            });
+            userProfile.name = name.slice(0, 30);
+        }
+
+        async function initializeCloud() {
+            try {
+                if (authSession?.access_token) {
+                    if (authSession.expires_at && authSession.expires_at < Date.now() + 60000) await refreshAuthSession();
+                    if (authSession?.access_token) {
+                        const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+                            headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${authSession.access_token}` }
+                        });
+                        if (response.ok) currentUser = await response.json();
+                        else storeAuthSession(null);
+                    }
+                }
+                if (currentUser) await ensureProfile();
+                await loadSharedData();
+                renderUserUI();
+                renderFeed();
+                renderMeals();
+                startSharedRefresh();
+            } catch (error) {
+                console.error('Falha ao conectar com o Supabase:', error);
+                showToast(`Não foi possível carregar a comunidade: ${error.message}`, true);
+                allPosts = [];
+                allComments = [];
+                allMeals = [];
+                renderFeed();
+                renderMeals();
+            }
+            renderUserUI();
+            renderJournal();
+            renderFastRanking();
+            syncFastUI();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function startSharedRefresh() {
+            clearInterval(sharedRefreshTimer);
+            sharedRefreshTimer = setInterval(async () => {
+                if (document.hidden) return;
+                try {
+                    if (currentUser) await ensureFreshAuth();
+                    await loadSharedData();
+                    renderFeed();
+                    renderMeals();
+                } catch (error) {
+                    console.error('Falha ao sincronizar a comunidade:', error);
+                }
+            }, 15000);
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'signup' ? 'login' : 'signup';
+            document.getElementById('auth-title').textContent = authMode === 'signup' ? 'Criar conta' : 'Entrar na comunidade';
+            document.getElementById('auth-help').textContent = authMode === 'signup'
+                ? 'Crie uma conta para publicar, comentar e curtir com todas.'
+                : 'Entre para acessar seu perfil e participar do Feed.';
+            document.getElementById('auth-name-wrap').classList.toggle('hidden', authMode === 'login');
+            document.getElementById('auth-submit').textContent = authMode === 'signup' ? 'Criar conta' : 'Entrar';
+            document.getElementById('auth-switch').textContent = authMode === 'signup' ? 'Já tem conta? Entrar' : 'Ainda não tem conta? Criar conta';
+            document.getElementById('auth-password').autocomplete = authMode === 'signup' ? 'new-password' : 'current-password';
+            document.getElementById('auth-message').textContent = '';
+        }
+
+        async function submitAuth() {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim();
+            const message = document.getElementById('auth-message');
+            if (!email || password.length < 8 || (authMode === 'signup' && !name)) {
+                message.textContent = authMode === 'signup'
+                    ? 'Informe nome, e-mail e senha com pelo menos 8 caracteres.'
+                    : 'Informe e-mail e senha (mínimo de 8 caracteres).';
+                return;
+            }
+            const button = document.getElementById('auth-submit');
+            button.disabled = true;
+            message.textContent = 'Conectando...';
+            try {
+                const response = authMode === 'signup'
+                    ? await authRequest('signup', { email, password, data: { display_name: name } })
+                    : await authRequest('token?grant_type=password', { email, password });
+                if (!response.access_token) {
+                    message.textContent = 'Conta criada. Confirme o link enviado ao seu e-mail e depois entre.';
+                    return;
+                }
+                storeAuthSession({ ...response, expires_at: Date.now() + (response.expires_in || 3600) * 1000 });
+                await ensureProfile(name);
+                await loadSharedData();
+                renderUserUI();
+                renderFeed();
+                renderMeals();
+                closeAuthModal();
+                showToast(authMode === 'signup' ? 'Conta criada. Bem-vinda!' : 'Você entrou na comunidade!');
+                startSharedRefresh();
+            } catch (error) {
+                message.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function signOut() {
+            try {
+                if (authSession?.access_token) {
+                    await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+                        method: 'POST',
+                        headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${authSession.access_token}` }
+                    });
+                }
+            } finally {
+                storeAuthSession(null);
+                localStorage.removeItem(SUPABASE_SESSION_KEY);
+                currentUser = null;
+                userProfile = { name: 'Morphóleta', color: 'from-morpho-500 to-morpho-700', photo: '' };
+                clearInterval(sharedRefreshTimer);
+                sharedRefreshTimer = null;
+                renderUserUI();
+                renderFeed();
+                renderMeals();
+                showToast('Você saiu da comunidade.');
+            }
+        }
+
         const DEFAULT_POSTS = [
             { id: 'welcome-1', authorId: 'system-morpho', authorName: 'Equipe Morphóleta', authorColor: 'from-morpho-500 to-morpho-700', category: 'Desafios', text: 'Sejam muito bem-vindas à Comunidade Morphóleta!', mediaType: null, mediaUrl: null, likes: [], createdAt: Date.now() - 3600000 }
         ];
@@ -550,6 +874,10 @@
         let selectedMedia = null;
         let quickMealUploadedImage = '';
         let fastInterval = null;
+        let authSession = loadLS(SUPABASE_SESSION_KEY, null);
+        let currentUser = null;
+        let authMode = 'signup';
+        let sharedRefreshTimer = null;
 
         function getInitials(name) {
             return (name || 'M').trim().split(/\s+/).map(p => p[0]).join('').substring(0, 2).toUpperCase();
@@ -576,11 +904,13 @@
         function renderUserUI() {
             const ha = document.getElementById('header-avatar');
             const ca = document.getElementById('composer-avatar');
-            ha.className = `w-7 h-7 rounded-full bg-gradient-to-br ${userProfile.color} text-white text-xs font-bold flex items-center justify-center overflow-hidden`;
-            ca.className = `w-10 h-10 shrink-0 rounded-full bg-gradient-to-br ${userProfile.color} text-white font-semibold flex items-center justify-center overflow-hidden`;
+            const color = ['from-morpho-500 to-morpho-700', 'from-sky-400 to-indigo-500', 'from-teal-400 to-cyan-600', 'from-rose-400 to-pink-500'].includes(userProfile.color)
+                ? userProfile.color : 'from-morpho-500 to-morpho-700';
+            ha.className = `w-7 h-7 rounded-full bg-gradient-to-br ${color} text-white text-xs font-bold flex items-center justify-center overflow-hidden`;
+            ca.className = `w-10 h-10 shrink-0 rounded-full bg-gradient-to-br ${color} text-white font-semibold flex items-center justify-center overflow-hidden`;
             renderAvatarContent(ha, userProfile.name, userProfile.photo);
             renderAvatarContent(ca, userProfile.name, userProfile.photo);
-            document.getElementById('header-username').textContent = userProfile.name;
+            document.getElementById('header-username').textContent = currentUser ? userProfile.name : 'Entrar / Cadastrar';
             const fi = document.getElementById('fast-member-name');
             if (fi && document.activeElement !== fi) fi.value = userProfile.name;
         }
@@ -627,7 +957,7 @@
             if (!filtered.length) { container.innerHTML = '<div class="bg-white rounded-3xl border border-skysoft-200 p-8 text-center text-slate-400 text-sm">Nenhuma postagem ainda.</div>'; return; }
             container.innerHTML = filtered.map(post => {
                 const likes = post.likes || [];
-                const isLiked = likes.includes(localUserId);
+                const isLiked = currentUser ? likes.includes(currentUser.id) : false;
                 const imageUrl = post.mediaType === 'image' ? safeMediaUrl(post.mediaUrl, true) : '';
                 const videoUrl = post.mediaType === 'video' ? safeMediaUrl(post.mediaUrl) : '';
                 const mediaHtml = imageUrl ? `<div class="mt-3 rounded-2xl overflow-hidden cursor-zoom-in" data-lightbox-url="${escapeHtml(imageUrl)}"><img src="${escapeHtml(imageUrl)}" alt="Imagem da postagem" loading="lazy" class="w-full max-h-96 object-cover"></div>`
@@ -638,13 +968,13 @@
                 return `<article class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${post.authorColor || 'from-morpho-500 to-morpho-700'} text-white font-semibold text-sm flex items-center justify-center">${getInitials(post.authorName)}</div>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br ${post.authorColor || 'from-morpho-500 to-morpho-700'} text-white font-semibold text-sm flex items-center justify-center overflow-hidden">${post.authorPhoto ? `<img src="${escapeHtml(safeMediaUrl(post.authorPhoto, true))}" alt="" class="w-full h-full object-cover">` : escapeHtml(getInitials(post.authorName))}</div>
                             <div>
                                 <div class="flex items-center gap-2"><h3 class="font-semibold text-morpho-700 text-sm">${escapeHtml(post.authorName)}</h3><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-skysoft-100 text-morpho-600">${escapeHtml(post.category)}</span></div>
                                 <span class="text-xs text-slate-400">${formatTime(post.createdAt)}</span>
                             </div>
                         </div>
-                        ${post.authorId === localUserId ? `<button type="button" onclick="deletePost('${post.id}')" class="text-slate-400 hover:text-rose-500 p-1.5"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                        ${currentUser && post.authorId === currentUser.id ? `<button type="button" onclick="deletePost('${post.id}')" class="text-slate-400 hover:text-rose-500 p-1.5"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                     </div>
                     <p class="mt-3 text-slate-700 text-sm whitespace-pre-line">${escapeHtml(post.text)}</p>
                     ${mediaHtml}
@@ -694,47 +1024,90 @@
             document.getElementById('image-file-input').value = '';
             document.getElementById('media-url-input').value = '';
         }
-        function publishPost() {
+        async function publishPost() {
             const el = document.getElementById('post-text');
             const text = el.value.trim();
             if (!text && !selectedMedia) { showToast('Escreva algo ou adicione uma foto.', true); return; }
-            allPosts.unshift({ id: genId('post'), authorId: localUserId, authorName: userProfile.name, authorColor: userProfile.color, category: selectedPostCategory, text, mediaType: selectedMedia?.type || null, mediaUrl: selectedMedia?.url || null, likes: [], createdAt: Date.now() });
-            saveLS(LS_KEYS.posts, allPosts);
-            el.value = ''; clearMediaPreview(); updateStatsCounters(); renderFeed(); showToast('Publicado!');
+            try {
+                await ensureFreshAuth();
+                let mediaUrl = selectedMedia?.url || null;
+                if (selectedMedia?.type === 'image' && mediaUrl?.startsWith('data:')) mediaUrl = await uploadSharedMedia(mediaUrl);
+                await cloudRequest('/rest/v1/posts', {
+                    method: 'POST',
+                    body: {
+                        user_id: currentUser.id,
+                        category: selectedPostCategory,
+                        body: text,
+                        media_type: selectedMedia?.type || null,
+                        media_url: mediaUrl
+                    },
+                    prefer: 'return=minimal'
+                });
+                el.value = '';
+                clearMediaPreview();
+                await loadSharedData();
+                renderFeed();
+                showToast('Publicado para a comunidade!');
+            } catch (error) {
+                if (!currentUser) openAuthModal();
+                else showToast(`Não foi possível publicar: ${error.message}`, true);
+            }
         }
-        function toggleLike(id) {
-            const p = allPosts.find(x => x.id === id); if (!p) return;
-            p.likes = p.likes || [];
-            const i = p.likes.indexOf(localUserId);
-            if (i >= 0) p.likes.splice(i, 1); else p.likes.push(localUserId);
-            saveLS(LS_KEYS.posts, allPosts); renderFeed();
+        async function toggleLike(id) {
+            try {
+                await ensureFreshAuth();
+                const liked = await cloudRequest(`/rest/v1/likes?select=post_id&post_id=eq.${id}&user_id=eq.${currentUser.id}`);
+                if (liked?.length) {
+                    await cloudRequest(`/rest/v1/likes?post_id=eq.${id}&user_id=eq.${currentUser.id}`, { method: 'DELETE' });
+                } else {
+                    await cloudRequest('/rest/v1/likes', {
+                        method: 'POST',
+                        body: { post_id: id, user_id: currentUser.id },
+                        prefer: 'return=minimal'
+                    });
+                }
+                await loadSharedData();
+                renderFeed();
+            } catch (error) {
+                if (!currentUser) openAuthModal();
+                else showToast(`Não foi possível atualizar a curtida: ${error.message}`, true);
+            }
         }
         function toggleComments(id) {
             document.getElementById(`comments-section-${id}`)?.classList.toggle('hidden');
         }
-        function submitComment(event, postId) {
+        async function submitComment(event, postId) {
             event.preventDefault();
             const input = document.getElementById(`comment-input-${postId}`);
             const text = input.value.trim();
             if (!text) return;
-            allComments.push({
-                id: genId('comment'),
-                postId,
-                authorId: localUserId,
-                authorName: userProfile.name,
-                text,
-                createdAt: Date.now()
-            });
-            saveLS(LS_KEYS.comments, allComments);
-            updateStatsCounters();
-            renderFeed();
-            document.getElementById(`comments-section-${postId}`)?.classList.remove('hidden');
-            showToast('Comentário enviado!');
+            try {
+                await ensureFreshAuth();
+                await cloudRequest('/rest/v1/comments', {
+                    method: 'POST',
+                    body: { post_id: postId, user_id: currentUser.id, body: text },
+                    prefer: 'return=minimal'
+                });
+                await loadSharedData();
+                renderFeed();
+                document.getElementById(`comments-section-${postId}`)?.classList.remove('hidden');
+                showToast('Comentário enviado para a comunidade!');
+            } catch (error) {
+                if (!currentUser) openAuthModal();
+                else showToast(`Não foi possível comentar: ${error.message}`, true);
+            }
         }
-        function deletePost(id) {
-            allPosts = allPosts.filter(x => x.id !== id);
-            allComments = allComments.filter(comment => comment.postId !== id);
-            saveLS(LS_KEYS.posts, allPosts); updateStatsCounters(); renderFeed();
+        async function deletePost(id) {
+            if (!currentUser) return openAuthModal();
+            try {
+                await ensureFreshAuth();
+                await cloudRequest(`/rest/v1/posts?id=eq.${id}&user_id=eq.${currentUser.id}`, { method: 'DELETE' });
+                await loadSharedData();
+                renderFeed();
+                showToast('Publicação excluída.');
+            } catch (error) {
+                showToast(`Não foi possível excluir: ${error.message}`, true);
+            }
         }
 
         function handleQuickMealImage(e) {
@@ -746,15 +1119,36 @@
             });
         }
         function clearQuickMealImage() { quickMealUploadedImage = ''; document.getElementById('quick-meal-file').value = ''; document.getElementById('quick-meal-preview-wrap').classList.add('hidden'); }
-        function addQuickMeal() {
+        async function addQuickMeal() {
             const titleEl = document.getElementById('quick-meal-title');
             const title = titleEl.value.trim();
             if (!title) { showToast('Digite o título do prato!', true); return; }
-            const imageUrl = quickMealUploadedImage || safeMediaUrl(document.getElementById('quick-meal-image-url').value);
-            allMeals.unshift({ id: genId('meal'), category: document.getElementById('quick-meal-category').value, title, description: document.getElementById('quick-meal-desc').value.trim() || 'Sem descrição.', imageUrl, authorId: localUserId, authorName: userProfile.name, createdAt: Date.now() });
-            saveLS(LS_KEYS.meals, allMeals);
-            titleEl.value = ''; document.getElementById('quick-meal-desc').value = ''; document.getElementById('quick-meal-image-url').value = ''; clearQuickMealImage();
-            renderMeals(); showToast('Refeição adicionada!');
+            try {
+                await ensureFreshAuth();
+                let imageUrl = safeMediaUrl(document.getElementById('quick-meal-image-url').value);
+                if (quickMealUploadedImage) imageUrl = await uploadSharedMedia(quickMealUploadedImage);
+                await cloudRequest('/rest/v1/meals', {
+                    method: 'POST',
+                    body: {
+                        user_id: currentUser.id,
+                        category: document.getElementById('quick-meal-category').value,
+                        title,
+                        description: document.getElementById('quick-meal-desc').value.trim(),
+                        image_url: imageUrl
+                    },
+                    prefer: 'return=minimal'
+                });
+                titleEl.value = '';
+                document.getElementById('quick-meal-desc').value = '';
+                document.getElementById('quick-meal-image-url').value = '';
+                clearQuickMealImage();
+                await loadSharedData();
+                renderMeals();
+                showToast('Refeição adicionada para todas!');
+            } catch (error) {
+                if (!currentUser) openAuthModal();
+                else showToast(`Não foi possível adicionar: ${error.message}`, true);
+            }
         }
         function setMealFilter(f) {
             currentMealFilter = f;
@@ -770,7 +1164,7 @@
                 return `<div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm overflow-hidden flex flex-col">
                 ${imageUrl ? `<img src="${escapeHtml(imageUrl)}" data-lightbox-url="${escapeHtml(imageUrl)}" class="w-full h-44 object-cover cursor-zoom-in" loading="lazy">` : ''}
                 <div class="p-5 flex-1 flex flex-col">
-                    <div class="flex items-center justify-between mb-2"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-skysoft-100 text-morpho-700">${escapeHtml(m.category)}</span><button type="button" onclick="deleteMeal('${m.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+                    <div class="flex items-center justify-between mb-2"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-skysoft-100 text-morpho-700">${escapeHtml(m.category)}</span>${currentUser && m.authorId === currentUser.id ? `<button type="button" onclick="deleteMeal('${m.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}</div>
                     <h3 class="font-serif text-lg font-bold text-morpho-700 mb-1">${escapeHtml(m.title)}</h3>
                     <p class="text-xs sm:text-sm text-slate-600 flex-1">${escapeHtml(m.description)}</p>
                 </div>
@@ -781,7 +1175,17 @@
             });
             if (window.lucide) lucide.createIcons();
         }
-        function deleteMeal(id) { allMeals = allMeals.filter(m => m.id !== id); saveLS(LS_KEYS.meals, allMeals); renderMeals(); }
+        async function deleteMeal(id) {
+            if (!currentUser) return openAuthModal();
+            try {
+                await ensureFreshAuth();
+                await cloudRequest(`/rest/v1/meals?id=eq.${id}&user_id=eq.${currentUser.id}`, { method: 'DELETE' });
+                await loadSharedData();
+                renderMeals();
+            } catch (error) {
+                showToast(`Não foi possível remover: ${error.message}`, true);
+            }
+        }
 
         const tips = ['Beba um copo de água devagar e espere 10 minutos.', 'Pergunte-se se é fome física ou ansiedade.', 'Mude de cômodo ou estique o corpo por 5 minutos.'];
         function showCravingTip() { const b = document.getElementById('craving-tip-box'); b.textContent = tips[Math.floor(Math.random() * tips.length)]; b.classList.remove('hidden'); }
@@ -871,9 +1275,10 @@
             renderAvatarContent(p, n, tempAvatarPhoto);
         }
         function handleProfilePhotoUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { tempAvatarPhoto = ev.target.result; updateProfileModalPreview(); }; r.readAsDataURL(f); }
-        function handleProfilePhotoUrl(v) { tempAvatarPhoto = v.trim(); updateProfileModalPreview(); }
+        function handleProfilePhotoUrl(v) { tempAvatarPhoto = safeMediaUrl(v); updateProfileModalPreview(); }
         function clearProfilePhoto() { tempAvatarPhoto = ''; document.getElementById('profile-photo-file').value = ''; document.getElementById('profile-photo-url').value = ''; updateProfileModalPreview(); }
         function openProfileModal() {
+            if (!currentUser) return openAuthModal();
             document.getElementById('profile-name-input').value = userProfile.name;
             tempAvatarColor = userProfile.color || 'from-morpho-500 to-morpho-700';
             tempAvatarPhoto = userProfile.photo || '';
@@ -883,20 +1288,46 @@
         }
         function closeProfileModal() { const m = document.getElementById('profile-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function selectAvatarColor(el, c) { tempAvatarColor = c; updateProfileModalPreview(); }
-        function saveProfile() {
+        async function saveProfile() {
             const name = document.getElementById('profile-name-input').value.trim();
             if (!name) { showToast('Digite seu nome ou apelido.', true); return; }
-            userProfile = { name, color: tempAvatarColor, photo: tempAvatarPhoto };
-            saveLS(LS_KEYS.profile, userProfile); renderUserUI(); renderFeed(); closeProfileModal(); showToast(`Bem-vinda, ${name}!`);
+            try {
+                await ensureFreshAuth();
+                let photo = tempAvatarPhoto;
+                if (photo.startsWith('data:image/')) photo = await uploadSharedMedia(photo);
+                userProfile = { name, color: tempAvatarColor, photo };
+                await cloudRequest(`/rest/v1/profiles?id=eq.${currentUser.id}`, {
+                    method: 'PATCH',
+                    body: { display_name: name, avatar_color: tempAvatarColor, avatar_url: photo },
+                    prefer: 'return=minimal'
+                });
+                renderUserUI();
+                await loadSharedData();
+                renderFeed();
+                renderMeals();
+                closeProfileModal();
+                showToast('Perfil atualizado para a comunidade!');
+            } catch (error) {
+                showToast(`Não foi possível salvar o perfil: ${error.message}`, true);
+            }
         }
         function openLightbox(url) { document.getElementById('lightbox-img').src = url; const b = document.getElementById('image-lightbox'); b.classList.remove('hidden'); b.classList.add('flex'); }
         function closeLightbox() { const b = document.getElementById('image-lightbox'); b.classList.add('hidden'); b.classList.remove('flex'); }
 
         window.addEventListener('DOMContentLoaded', () => {
-            renderUserUI(); updateStatsCounters(); renderFeed(); renderMeals(); renderJournal(); renderFastRanking(); syncFastUI();
+            renderJournal();
+            renderFastRanking();
+            syncFastUI();
             document.getElementById('fast-member-name').addEventListener('blur', syncNameFromFastInput);
             document.getElementById('fast-share-toggle').addEventListener('change', e => { fastState.share = e.target.checked; saveLS(LS_KEYS.fastState, fastState); });
+            document.getElementById('auth-modal').addEventListener('click', event => {
+                if (event.target.id === 'auth-modal') closeAuthModal();
+            });
+            document.getElementById('auth-password').addEventListener('keydown', event => {
+                if (event.key === 'Enter') submitAuth();
+            });
             if (window.lucide) lucide.createIcons();
+            initializeCloud();
         });
     </script>
 </body>

@@ -142,6 +142,7 @@
         <div class="border-t border-skysoft-200/80 bg-white/95">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <button id="tab-btn-feed" type="button" onclick="switchMainTab('feed')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-morpho-600 text-white shadow-sm"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Feed</span></button>
+                <button id="tab-btn-desafio" type="button" onclick="switchMainTab('desafio')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="flag" class="w-4 h-4"></i><span>Desafio</span></button>
                 <button id="tab-btn-refeicoes" type="button" onclick="switchMainTab('refeicoes')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="utensils" class="w-4 h-4"></i><span>Opção de refeição</span></button>
                 <button id="tab-btn-anticompulcao" type="button" onclick="switchMainTab('anticompulcao')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="heart-handshake" class="w-4 h-4"></i><span>Anticompulção</span></button>
                 <button id="tab-btn-jejum" type="button" onclick="switchMainTab('jejum')" class="main-tab-btn shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all bg-skysoft-100 text-morpho-700 hover:bg-skysoft-200"><i data-lucide="timer" class="w-4 h-4"></i><span>Jejum em Cia</span></button>
@@ -156,7 +157,7 @@
                 <div class="relative z-10 max-w-2xl">
                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-morpho-600 bg-white/90 border border-skysoft-200 px-3 py-1 rounded-full mb-3"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Nosso cantinho especial</span>
                     <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-morpho-700 mb-2.5 leading-tight">Bem-vinda à Comunidade <span class="text-morpho-500">Morphóleta</span></h1>
-                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Compartilhe fotos, vídeos, momentos de seus Desafios, NFs e Pratos. Crie uma conta para participar e acompanhar as publicações da comunidade.</p>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">Compartilhe fotos, vídeos, momentos de seus Desafios, NFs e Pratos. Escolha um nome para participar e acompanhar as publicações da comunidade.</p>
                 </div>
             </div>
 
@@ -229,6 +230,24 @@
                     </div>
                 </aside>
             </div>
+        </div>
+
+        <!-- DESAFIO -->
+        <div id="section-desafio" class="main-section hidden space-y-6">
+            <section class="rounded-3xl bg-gradient-to-r from-skysoft-100 via-white to-skysoft-200/75 border border-skysoft-200 p-5 sm:p-8 shadow-sm">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-morpho-600 bg-white/90 border border-skysoft-200 px-3 py-1 rounded-full mb-3"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Desafio da comunidade</span>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-morpho-700 mb-2">ZIG ZAG DIET</h1>
+                <p class="text-sm text-slate-600 max-w-2xl">Um espaço de 14 dias para acompanhar as participantes, marcar seu checklist e compartilhar momentos do desafio.</p>
+                <div class="mt-5 flex flex-wrap items-center gap-3">
+                    <div class="min-w-48 flex-1 max-w-sm">
+                        <div class="flex justify-between text-xs font-semibold text-morpho-700 mb-1"><span>Seu checklist</span><span id="zigzag-progress-label">0 de 56 concluídos</span></div>
+                        <div class="h-2.5 bg-white rounded-full overflow-hidden border border-skysoft-200"><div id="zigzag-progress-bar" class="h-full bg-morpho-500 rounded-full transition-all" style="width:0%"></div></div>
+                    </div>
+                    <button type="button" onclick="shareChallengePost()" class="inline-flex items-center gap-2 bg-morpho-600 hover:bg-morpho-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm"><i data-lucide="images" class="w-4 h-4"></i><span>Compartilhar no Feed</span></button>
+                </div>
+            </section>
+            <p class="text-xs text-slate-500 px-1">O checklist fica salvo apenas neste aparelho. Para compartilhar fotos, vídeos, exercícios, comentários e reações com a comunidade, use o botão acima; vídeos podem ser adicionados por link.</p>
+            <div id="zigzag-days" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
         <!-- REFEIÇÕES -->
@@ -477,7 +496,8 @@
             meals: 'morpholeta_meals_v3',
             journal: 'morpholeta_journal_v3',
             fastState: 'morpholeta_fast_state_v3',
-            fastRank: 'morpholeta_fast_rank_v3'
+            fastRank: 'morpholeta_fast_rank_v3',
+            zigzagChecklist: 'morpholeta_zigzag_checklist_v1'
         };
 
         function loadLS(key, fallback) {
@@ -491,6 +511,68 @@
                 showToast('Não foi possível salvar. Remova uma imagem ou libere espaço no navegador.', true);
             }
         }
+
+        const ZIGZAG_CHECKLIST_ITEMS = [
+            'Cuidei de mim com refeições que me fizeram bem',
+            'Fiz algum movimento respeitando meu corpo',
+            'Bebi água ao longo do dia, conforme minha necessidade',
+            'Reservei um momento para descanso ou bem-estar'
+        ];
+        const ZIGZAG_APARTMENTS = [800, 750, 900, 650, 700, 1000, 1100, 900, 700, 650, 800, 750, 1200, 1000];
+        let zigzagChecklist = loadLS(LS_KEYS.zigzagChecklist, {});
+        if (!zigzagChecklist || typeof zigzagChecklist !== 'object' || Array.isArray(zigzagChecklist)) zigzagChecklist = {};
+
+        function renderZigzagChallenge() {
+            const container = document.getElementById('zigzag-days');
+            if (!container) return;
+            let completed = 0;
+            container.innerHTML = Array.from({ length: 14 }, (_, index) => {
+                const day = index + 1;
+                const checks = zigzagChecklist[day] || [];
+                const dayCompleted = ZIGZAG_CHECKLIST_ITEMS.reduce((count, _, itemIndex) => count + (checks[itemIndex] ? 1 : 0), 0);
+                completed += dayCompleted;
+                return `<section class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div><h2 class="font-serif text-xl font-bold text-morpho-700">Dia ${day}</h2><span class="text-xs text-slate-500">Apartamento ${ZIGZAG_APARTMENTS[index]}</span></div>
+                        <span class="text-xs font-semibold text-morpho-600 bg-skysoft-100 px-3 py-1 rounded-full">${dayCompleted}/${ZIGZAG_CHECKLIST_ITEMS.length}</span>
+                    </div>
+                    <div class="space-y-3">${ZIGZAG_CHECKLIST_ITEMS.map((item, itemIndex) => `<label class="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
+                        <input type="checkbox" data-zigzag-day="${day}" data-zigzag-item="${itemIndex}" ${checks[itemIndex] ? 'checked' : ''} class="mt-0.5 h-4 w-4 accent-morpho-600 rounded">
+                        <span>${item}</span>
+                    </label>`).join('')}</div>
+                    <button type="button" onclick="shareChallengePost(${day})" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-morpho-700 hover:text-morpho-500"><i data-lucide="share-2" class="w-3.5 h-3.5"></i>Compartilhar sobre o Dia ${day}</button>
+                </section>`;
+            }).join('');
+            const total = 14 * ZIGZAG_CHECKLIST_ITEMS.length;
+            document.getElementById('zigzag-progress-label').textContent = `${completed} de ${total} concluídos`;
+            document.getElementById('zigzag-progress-bar').style.width = `${Math.round(completed / total * 100)}%`;
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateZigzagChecklist(event) {
+            const input = event.target;
+            if (!(input instanceof HTMLInputElement) || !input.matches('[data-zigzag-day][data-zigzag-item]')) return;
+            const day = Number(input.dataset.zigzagDay);
+            const item = Number(input.dataset.zigzagItem);
+            if (!Number.isInteger(day) || day < 1 || day > 14 || !Number.isInteger(item) || item < 0 || item >= ZIGZAG_CHECKLIST_ITEMS.length) return;
+            if (!Array.isArray(zigzagChecklist[day])) zigzagChecklist[day] = [];
+            zigzagChecklist[day][item] = input.checked;
+            saveLS(LS_KEYS.zigzagChecklist, zigzagChecklist);
+            renderZigzagChallenge();
+        }
+
+        function shareChallengePost(day) {
+            switchMainTab('feed');
+            selectPostCategory('Desafios');
+            const prompt = day
+                ? `ZIG ZAG DIET — Dia ${day}\n\n`
+                : 'ZIG ZAG DIET — Meu momento de hoje\n\n';
+            const textarea = document.getElementById('post-text');
+            if (!textarea.value.trim()) textarea.value = prompt;
+            textarea.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function genId(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; }
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
@@ -1377,6 +1459,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             renderJournal();
             renderFastRanking();
+            renderZigzagChallenge();
+            document.getElementById('zigzag-days').addEventListener('change', updateZigzagChecklist);
             syncFastUI();
             document.getElementById('fast-member-name').addEventListener('blur', syncNameFromFastInput);
             document.getElementById('fast-share-toggle').addEventListener('change', e => { fastState.share = e.target.checked; saveLS(LS_KEYS.fastState, fastState); });

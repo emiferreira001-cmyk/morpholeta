@@ -45,11 +45,35 @@ create table if not exists public.meals (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.zigzag_checkins (
+  day smallint not null check (day between 1 and 14),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (day, user_id)
+);
+
+create table if not exists public.fasting_participants (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  active boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.fasting_results (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  mode text not null check (mode in ('together', 'solo')),
+  minutes integer not null check (minutes between 1 and 10080),
+  created_at timestamptz not null default now()
+);
+
 alter table public.profiles enable row level security;
 alter table public.posts enable row level security;
 alter table public.comments enable row level security;
 alter table public.likes enable row level security;
 alter table public.meals enable row level security;
+alter table public.zigzag_checkins enable row level security;
+alter table public.fasting_participants enable row level security;
+alter table public.fasting_results enable row level security;
 
 drop policy if exists "Profiles are publicly readable" on public.profiles;
 create policy "Profiles are publicly readable" on public.profiles
@@ -110,6 +134,31 @@ drop policy if exists "Authors delete their own meals" on public.meals;
 create policy "Authors delete their own meals" on public.meals
   for delete to authenticated using (user_id = (select auth.uid()));
 
+drop policy if exists "Zigzag check-ins are publicly readable" on public.zigzag_checkins;
+create policy "Zigzag check-ins are publicly readable" on public.zigzag_checkins
+  for select using (true);
+drop policy if exists "Users create their own zigzag check-ins" on public.zigzag_checkins;
+create policy "Users create their own zigzag check-ins" on public.zigzag_checkins
+  for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "Users delete their own zigzag check-ins" on public.zigzag_checkins;
+create policy "Users delete their own zigzag check-ins" on public.zigzag_checkins
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "Fasting participants are publicly readable" on public.fasting_participants;
+create policy "Fasting participants are publicly readable" on public.fasting_participants
+  for select using (true);
+drop policy if exists "Users manage their fasting participation" on public.fasting_participants;
+create policy "Users manage their fasting participation" on public.fasting_participants
+  for all to authenticated using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+drop policy if exists "Fasting results are publicly readable" on public.fasting_results;
+create policy "Fasting results are publicly readable" on public.fasting_results
+  for select using (true);
+drop policy if exists "Users create their own fasting results" on public.fasting_results;
+create policy "Users create their own fasting results" on public.fasting_results
+  for insert to authenticated with check (user_id = (select auth.uid()));
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('community-media', 'community-media', true, 12582912, array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 on conflict (id) do update set public = true, file_size_limit = 12582912,
@@ -132,6 +181,9 @@ create policy "Users delete media from their own folder" on storage.objects
   );
 
 grant usage on schema public to anon, authenticated;
-grant select on public.profiles, public.posts, public.comments, public.likes, public.meals to anon, authenticated;
+grant select on public.profiles, public.posts, public.comments, public.likes, public.meals, public.zigzag_checkins, public.fasting_participants, public.fasting_results to anon, authenticated;
 grant insert, update on public.profiles to authenticated;
 grant insert, update, delete on public.posts, public.comments, public.likes, public.meals to authenticated;
+grant insert, delete on public.zigzag_checkins to authenticated;
+grant insert, update on public.fasting_participants to authenticated;
+grant insert on public.fasting_results to authenticated;

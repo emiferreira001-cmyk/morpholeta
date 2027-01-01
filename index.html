@@ -364,11 +364,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md mx-auto mb-5 text-left text-xs">
                     <div class="bg-skysoft-50 border border-skysoft-200 rounded-xl px-3 py-2">
                         <span class="text-slate-400 block">Início</span>
-                        <input id="fast-start-time" type="text" readonly class="w-full bg-transparent font-semibold text-morpho-700 focus:outline-none">
+                        <input id="fast-start-time" type="datetime-local" class="w-full bg-transparent font-semibold text-morpho-700 focus:outline-none">
                     </div>
                     <div class="bg-skysoft-50 border border-skysoft-200 rounded-xl px-3 py-2">
                         <span class="text-slate-400 block">Fim</span>
-                        <input id="fast-end-time" type="text" readonly class="w-full bg-transparent font-semibold text-morpho-700 focus:outline-none">
+                        <input id="fast-end-time" type="datetime-local" class="w-full bg-transparent font-semibold text-morpho-700 focus:outline-none">
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2.5">
@@ -1074,6 +1074,16 @@
             return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
         }
         function formatFullDateTime(ms) { return new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+        function toDateTimeLocal(ms) {
+            if (!Number.isFinite(ms)) return '';
+            const date = new Date(ms);
+            return new Date(ms - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        }
+        function fromDateTimeLocal(value) {
+            if (!value) return null;
+            const ms = new Date(value).getTime();
+            return Number.isFinite(ms) ? ms : null;
+        }
         function formatDuration(mins) {
             const m = Math.max(0, Math.round(mins || 0));
             const h = Math.floor(m / 60);
@@ -1432,6 +1442,11 @@
         async function startFastTimer() {
             if (fastState.startMs && !fastState.endMs) return;
             if (!currentUser) { openAuthModal(); return; }
+            const selectedStart = fromDateTimeLocal(document.getElementById('fast-start-time').value);
+            if (selectedStart === null) {
+                showToast('Escolha a data e a hora de início.', true);
+                return;
+            }
             syncNameFromFastInput();
             if (fastState.mode === 'together') {
                 try {
@@ -1446,13 +1461,25 @@
                     return;
                 }
             }
-            fastState.startMs = Date.now(); fastState.endMs = null;
+            fastState.startMs = selectedStart;
+            fastState.endMs = null;
             saveLS(LS_KEYS.fastState, fastState); syncFastUI(); showToast('Cronômetro iniciado!');
         }
         async function finishFastTimer() {
             if (!fastState.startMs || fastState.endMs) return;
-            fastState.endMs = Date.now();
-            const mins = Math.max(1, Math.round((fastState.endMs - fastState.startMs) / 60000));
+            const selectedEnd = fromDateTimeLocal(document.getElementById('fast-end-time').value);
+            const endMs = selectedEnd ?? Date.now();
+            const elapsedMs = endMs - fastState.startMs;
+            if (elapsedMs <= 0) {
+                showToast('A data e a hora do fim precisam ser posteriores ao início.', true);
+                return;
+            }
+            if (elapsedMs > 7 * 24 * 60 * 60 * 1000) {
+                showToast('O período não pode ultrapassar 7 dias.', true);
+                return;
+            }
+            fastState.endMs = endMs;
+            const mins = Math.max(1, Math.round(elapsedMs / 60000));
             const isTogether = fastState.mode === 'together';
             const shouldSave = isTogether || document.getElementById('fast-share-toggle').checked;
             if (shouldSave && currentUser) {
@@ -1473,6 +1500,8 @@
             clearInterval(fastInterval);
             fastState.startMs = null;
             fastState.endMs = null;
+            document.getElementById('fast-start-time').value = toDateTimeLocal(Date.now());
+            document.getElementById('fast-end-time').value = '';
             saveLS(LS_KEYS.fastState, fastState);
             syncFastUI();
         }
@@ -1493,9 +1522,26 @@
             document.getElementById('fast-share-toggle').checked = fastState.share !== false;
             const startEl = document.getElementById('fast-start-time'), endEl = document.getElementById('fast-end-time'), statusEl = document.getElementById('fast-status');
             const startBtn = document.getElementById('fast-btn-start'), finishBtn = document.getElementById('fast-btn-finish');
-            if (!fastState.startMs) { startEl.value = ''; endEl.value = ''; statusEl.textContent = 'Nenhum registro iniciado.'; startBtn.disabled = false; finishBtn.disabled = true; }
-            else if (!fastState.endMs) { startEl.value = formatFullDateTime(fastState.startMs); endEl.value = ''; statusEl.textContent = 'Em andamento...'; startBtn.disabled = true; finishBtn.disabled = false; fastInterval = setInterval(updateFastDisplay, 1000); }
-            else { startEl.value = formatFullDateTime(fastState.startMs); endEl.value = formatFullDateTime(fastState.endMs); statusEl.textContent = 'Finalizado.'; startBtn.disabled = false; finishBtn.disabled = true; }
+            if (!fastState.startMs) {
+                if (!startEl.value) startEl.value = toDateTimeLocal(Date.now());
+                statusEl.textContent = 'Nenhum registro iniciado.';
+                startBtn.disabled = false;
+                finishBtn.disabled = true;
+            }
+            else if (!fastState.endMs) {
+                startEl.value = toDateTimeLocal(fastState.startMs);
+                statusEl.textContent = 'Em andamento...';
+                startBtn.disabled = true;
+                finishBtn.disabled = false;
+                fastInterval = setInterval(updateFastDisplay, 1000);
+            }
+            else {
+                startEl.value = toDateTimeLocal(fastState.startMs);
+                endEl.value = toDateTimeLocal(fastState.endMs);
+                statusEl.textContent = 'Finalizado.';
+                startBtn.disabled = false;
+                finishBtn.disabled = true;
+            }
             updateFastDisplay();
         }
         function renderFastRanking() {

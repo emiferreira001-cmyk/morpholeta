@@ -334,12 +334,15 @@
         <div id="section-jejum" class="main-section hidden max-w-3xl mx-auto space-y-6">
             <div class="bg-white rounded-3xl border border-skysoft-200 shadow-sm p-5 sm:p-6">
                 <h2 class="font-serif text-2xl font-bold text-morpho-700 mb-3">Jejum em Cia</h2>
-                <p class="text-sm text-slate-600 bg-skysoft-50 border border-skysoft-200 rounded-xl p-3 mb-4">O cronômetro é apenas um registro, não uma recomendação. Jejum não é adequado para todas as pessoas; não use o ranking para prolongar um jejum e procure orientação de um profissional de saúde.</p>
                 <label for="fast-member-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Seu nome ou apelido</label>
                 <input id="fast-member-name" type="text" maxlength="30" class="w-full border border-skysoft-200 bg-skysoft-50 rounded-2xl px-4 py-2.5 text-sm mb-4">
                 <div class="grid grid-cols-2 gap-3">
                     <button id="fast-mode-together" type="button" onclick="chooseFastMode('together')" class="p-4 rounded-2xl border-2 border-morpho-500 bg-skysoft-100 text-morpho-700 font-bold">Juntas</button>
                     <button id="fast-mode-solo" type="button" onclick="chooseFastMode('solo')" class="p-4 rounded-2xl border border-skysoft-200 bg-white text-morpho-700 font-bold">Sozinha</button>
+                </div>
+                <div id="fast-together-list" class="mt-3 hidden">
+                    <p class="text-xs font-semibold text-slate-500 mb-2">Participantes de hoje</p>
+                    <div id="fast-together-avatars" class="flex flex-wrap items-center gap-2"></div>
                 </div>
                 <div id="fast-privacy-wrap" class="hidden mt-3">
                     <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
@@ -724,11 +727,22 @@
                     zigzagSchemaWarningShown = true;
                 }
             }
+            let fastingParticipantRows = [];
+            let fastingResultRows = [];
+            try {
+                fastingParticipantRows = await cloudRequest('/rest/v1/fasting_participants?select=user_id,active&active=eq.true') || [];
+                fastingResultRows = await cloudRequest('/rest/v1/fasting_results?select=user_id,mode,minutes&order=minutes.desc&limit=300') || [];
+            } catch (error) {
+                fastingParticipantRows = [];
+                fastingResultRows = [];
+            }
             const ids = [...new Set([
                 ...postRows.map(row => row.user_id),
                 ...mealRows.map(row => row.user_id),
                 ...(comments || []).map(row => row.user_id),
-                ...checkinRows.map(row => row.user_id)
+                ...checkinRows.map(row => row.user_id),
+                ...fastingParticipantRows.map(row => row.user_id),
+                ...fastingResultRows.map(row => row.user_id)
             ].filter(Boolean))];
             const profiles = ids.length
                 ? await cloudRequest(`/rest/v1/profiles?select=id,display_name,avatar_color,avatar_url&id=in.(${ids.join(',')})`)
@@ -760,8 +774,27 @@
                 name: profileMap.get(row.user_id)?.display_name || 'Participante',
                 photo: profileMap.get(row.user_id)?.avatar_url || ''
             }));
+            fastTogetherParticipants = fastingParticipantRows.map(row => ({
+                userId: row.user_id,
+                name: profileMap.get(row.user_id)?.display_name || 'Participante',
+                photo: profileMap.get(row.user_id)?.avatar_url || ''
+            }));
+            const rankMap = new Map();
+            fastingResultRows.forEach(row => {
+                if (!rankMap.has(row.user_id)) rankMap.set(row.user_id, { togetherCount: 0, togetherMinutes: 0, soloCount: 0, soloMinutes: 0 });
+                const rank = rankMap.get(row.user_id);
+                if (row.mode === 'together') {
+                    rank.togetherCount++;
+                    rank.togetherMinutes += Number(row.minutes || 0);
+                } else {
+                    rank.soloCount++;
+                    rank.soloMinutes += Number(row.minutes || 0);
+                }
+            });
+            fastRank = [...rankMap.entries()].map(([userId, rank]) => ({ userId, ...rank }));
             updateStatsCounters();
             renderZigzagChallenge();
+            renderFastRanking();
         }
 
         async function uploadSharedMedia(dataUrl) {
@@ -992,11 +1025,6 @@
         const DEFAULT_MEALS = [
             { id: 'meal-1', category: 'Café da Manhã', title: 'Tapioca com ovos mexidos', description: '2 colheres de goma + 2 ovos + café sem açúcar.', imageUrl: '', authorId: 'system-morpho', authorName: 'Equipe Morphóleta', createdAt: Date.now() - 3000000 }
         ];
-        const DEFAULT_FAST_RANK = [
-            { name: 'Clara Mendes', togetherCount: 6, togetherMinutes: 5780, soloCount: 3, soloMinutes: 2535 },
-            { name: 'Bia Oliveira', togetherCount: 5, togetherMinutes: 4725, soloCount: 2, soloMinutes: 1710 }
-        ];
-
         let localUserId = loadLS(LS_KEYS.uid, null) || ('user-' + Math.random().toString(36).slice(2, 10));
         saveLS(LS_KEYS.uid, localUserId);
 
@@ -1020,8 +1048,8 @@
         if (!Array.isArray(allJournal)) allJournal = [];
 
         let fastState = loadLS(LS_KEYS.fastState, { mode: 'together', startMs: null, endMs: null, share: true });
-        let fastRank = loadLS(LS_KEYS.fastRank, null);
-        if (!Array.isArray(fastRank)) { fastRank = [...DEFAULT_FAST_RANK]; saveLS(LS_KEYS.fastRank, fastRank); }
+        let fastRank = [];
+        let fastTogetherParticipants = [];
 
         let selectedPostCategory = 'Desafios';
         let currentFeedFilter = 'Tudo';
@@ -1369,34 +1397,100 @@
             list.innerHTML = allJournal.length ? allJournal.map(j => `<div class="bg-skysoft-50 border border-skysoft-200 rounded-2xl p-3 text-sm"><span class="text-xs font-semibold text-morpho-700">${escapeHtml(j.feeling)}</span><p class="text-slate-700 mt-1">${escapeHtml(j.note)}</p></div>`).join('') : '<p class="text-xs text-slate-400">Nenhum registro ainda.</p>';
         }
 
-        function chooseFastMode(mode) {
+        async function chooseFastMode(mode) {
             if (fastState.startMs && !fastState.endMs) { showToast('Finalize o jejum atual antes de trocar.', true); return; }
             fastState.mode = mode; fastState.startMs = null; fastState.endMs = null;
+            if (mode === 'together' && currentUser) {
+                try {
+                    await cloudRequest('/rest/v1/fasting_participants', {
+                        method: 'POST',
+                        body: { user_id: currentUser.id, active: true },
+                        prefer: 'resolution=merge-duplicates,return=minimal'
+                    });
+                    await loadSharedData();
+                } catch (error) {
+                    console.error('Não foi possível registrar participação coletiva:', error);
+                }
+            } else if (mode === 'solo' && currentUser) {
+                try {
+                    await cloudRequest(`/rest/v1/fasting_participants?user_id=eq.${currentUser.id}`, {
+                        method: 'PATCH',
+                        body: { active: false },
+                        prefer: 'return=minimal'
+                    });
+                    await loadSharedData();
+                } catch (error) {
+                    console.error('Não foi possível sair da participação coletiva:', error);
+                }
+            }
             saveLS(LS_KEYS.fastState, fastState); syncFastUI();
         }
-        function startFastTimer() {
+        async function startFastTimer() {
             if (fastState.startMs && !fastState.endMs) return;
+            if (!currentUser) { openAuthModal(); return; }
             syncNameFromFastInput();
+            if (fastState.mode === 'together') {
+                try {
+                    await cloudRequest('/rest/v1/fasting_participants', {
+                        method: 'POST',
+                        body: { user_id: currentUser.id, active: true },
+                        prefer: 'resolution=merge-duplicates,return=minimal'
+                    });
+                    await loadSharedData();
+                } catch (error) {
+                    showToast(`Não foi possível entrar no jejum coletivo: ${error.message}`, true);
+                    return;
+                }
+            }
             fastState.startMs = Date.now(); fastState.endMs = null;
             saveLS(LS_KEYS.fastState, fastState); syncFastUI(); showToast('Cronômetro iniciado!');
         }
-        function finishFastTimer() {
+        async function finishFastTimer() {
             if (!fastState.startMs || fastState.endMs) return;
             fastState.endMs = Date.now();
             const mins = Math.max(1, Math.round((fastState.endMs - fastState.startMs) / 60000));
             const isTogether = fastState.mode === 'together';
             const shouldSave = isTogether || document.getElementById('fast-share-toggle').checked;
-            if (shouldSave) {
-                const name = (document.getElementById('fast-member-name').value.trim() || userProfile.name);
-                let row = fastRank.find(r => r.name.toLowerCase() === name.toLowerCase());
-                if (!row) { row = { name, togetherCount: 0, togetherMinutes: 0, soloCount: 0, soloMinutes: 0 }; fastRank.push(row); }
-                if (isTogether) { row.togetherCount++; row.togetherMinutes += mins; }
-                else { row.soloCount++; row.soloMinutes += mins; }
-                saveLS(LS_KEYS.fastRank, fastRank); renderFastRanking(); updateStatsCounters();
+            if (shouldSave && currentUser) {
+                try {
+                    await cloudRequest('/rest/v1/fasting_results', {
+                        method: 'POST',
+                        body: { user_id: currentUser.id, mode: isTogether ? 'together' : 'solo', minutes: mins },
+                        prefer: 'return=minimal'
+                    });
+                    if (isTogether) {
+                        await cloudRequest(`/rest/v1/fasting_participants?user_id=eq.${currentUser.id}`, {
+                            method: 'PATCH',
+                            body: { active: false },
+                            prefer: 'return=minimal'
+                        });
+                    }
+                    await loadSharedData();
+                } catch (error) {
+                    showToast(`Não foi possível salvar o jejum: ${error.message}`, true);
+                }
             }
             saveLS(LS_KEYS.fastState, fastState); syncFastUI(); showToast(`Finalizado! +${formatDuration(mins)}`);
         }
-        function resetFastTimer() { clearInterval(fastInterval); fastState.startMs = null; fastState.endMs = null; saveLS(LS_KEYS.fastState, fastState); syncFastUI(); }
+        async function resetFastTimer() {
+            clearInterval(fastInterval);
+            fastState.startMs = null;
+            fastState.endMs = null;
+            if (currentUser && fastState.mode === 'together') {
+                try {
+                    await cloudRequest(`/rest/v1/fasting_participants?user_id=eq.${currentUser.id}`, {
+                        method: 'PATCH',
+                        body: { active: false },
+                        prefer: 'return=minimal'
+                    });
+                    await loadSharedData();
+                } catch (error) {
+                    console.error('Não foi possível sair da participação coletiva:', error);
+                }
+            }
+            saveLS(LS_KEYS.fastState, fastState);
+            syncFastUI();
+        }
         function updateFastDisplay() {
             const el = document.getElementById('fast-timer-display');
             if (!fastState.startMs) { el.textContent = '00:00:00'; return; }
@@ -1410,6 +1504,7 @@
             document.getElementById('fast-mode-solo').className = !isTogether ? 'p-4 rounded-2xl border-2 border-morpho-500 bg-skysoft-100 text-morpho-700 font-bold' : 'p-4 rounded-2xl border border-skysoft-200 bg-white text-morpho-700 font-bold';
             document.getElementById('fast-timer-title').textContent = isTogether ? 'Cronômetro coletivo' : 'Meu cronômetro pessoal';
             document.getElementById('fast-privacy-wrap').classList.toggle('hidden', isTogether);
+            document.getElementById('fast-together-list').classList.toggle('hidden', !isTogether);
             document.getElementById('fast-share-toggle').checked = fastState.share !== false;
             const startEl = document.getElementById('fast-start-time'), endEl = document.getElementById('fast-end-time'), statusEl = document.getElementById('fast-status');
             const startBtn = document.getElementById('fast-btn-start'), finishBtn = document.getElementById('fast-btn-finish');
@@ -1421,9 +1516,17 @@
         function renderFastRanking() {
             const top = [...fastRank].filter(r => (r.togetherMinutes || 0) > 0).sort((a, b) => b.togetherMinutes - a.togetherMinutes).slice(0, 3);
             const medals = ['🥇', '🥈', '🥉'];
-            document.getElementById('fast-ranking-list').innerHTML = top.length ? top.map((r, i) => `<li class="py-3 flex items-center justify-between"><span>${medals[i]} <strong>${escapeHtml(r.name)}</strong></span><span class="font-bold text-morpho-700">${formatDuration(r.togetherMinutes)}</span></li>`).join('') : '<li class="py-3 text-xs text-slate-400">Sem registros ainda.</li>';
+            document.getElementById('fast-ranking-list').innerHTML = top.length ? top.map((r, i) => `<li class="py-3 flex items-center justify-between"><span>${medals[i]} <strong>Posição ${i + 1}</strong></span><span class="font-bold text-morpho-700">${formatDuration(r.togetherMinutes)}</span></li>`).join('') : '<li class="py-3 text-xs text-slate-400">Sem registros ainda.</li>';
             const totals = [...fastRank].map(r => ({ ...r, totalMins: (r.togetherMinutes || 0) + (r.soloMinutes || 0), totalCount: (r.togetherCount || 0) + (r.soloCount || 0) })).sort((a, b) => b.totalMins - a.totalMins);
-            document.getElementById('fast-totals-list').innerHTML = totals.map(r => `<div class="flex items-center justify-between bg-skysoft-50 border border-skysoft-200 rounded-2xl px-4 py-3 text-sm"><div><strong>${escapeHtml(r.name)}</strong><div class="text-xs text-slate-500">${r.totalCount} jejuns</div></div><strong class="text-morpho-700">${formatDuration(r.totalMins)}</strong></div>`).join('');
+            document.getElementById('fast-totals-list').innerHTML = totals.length ? totals.map((r, i) => `<div class="flex items-center justify-between bg-skysoft-50 border border-skysoft-200 rounded-2xl px-4 py-3 text-sm"><div><strong>Participante ${i + 1}</strong><div class="text-xs text-slate-500">${r.totalCount} jejuns</div></div><strong class="text-morpho-700">${formatDuration(r.totalMins)}</strong></div>`).join('') : '<div class="text-xs text-slate-400">Sem registros ainda.</div>';
+            const togetherContainer = document.getElementById('fast-together-avatars');
+            if (togetherContainer) {
+                togetherContainer.innerHTML = fastTogetherParticipants.length ? fastTogetherParticipants.map(person => {
+                    const name = escapeHtml(person.name);
+                    const photo = safeMediaUrl(person.photo, true);
+                    return `<span title="${name}" class="inline-flex items-center gap-1.5 bg-skysoft-50 border border-skysoft-200 rounded-full pr-2">${photo ? `<img src="${escapeHtml(photo)}" alt="${name}" class="w-8 h-8 rounded-full object-cover">` : `<span class="w-8 h-8 rounded-full bg-morpho-100 text-morpho-700 text-xs font-bold flex items-center justify-center">${escapeHtml(getInitials(person.name))}</span>`}<span class="text-xs text-morpho-700 font-semibold">${name}</span></span>`;
+                }).join('') : '<span class="text-xs text-slate-400">Nenhuma participante iniciando agora.</span>';
+            }
         }
 
         function updateProfileModalPreview() {
